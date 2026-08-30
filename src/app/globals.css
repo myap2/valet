@@ -62,9 +62,13 @@ a[href] {
 }
 
 :focus-visible {
-  outline: 0.1875rem solid var(--focus-ring);
+  outline: 0.1875rem solid var(--focus-outline);
   outline-offset: 0.1875rem;
   box-shadow: var(--shadow-focus);
+}
+
+.button--solid:focus-visible {
+  outline-color: var(--focus-ring);
 }
 
 .site-shell {
@@ -131,16 +135,16 @@ a[href] {
 
 .button--solid.button--brand { --button-background: var(--color-dispatch); --button-foreground: var(--color-headlamp); --button-border: var(--color-dispatch); }
 .button--solid.button--neutral { --button-background: var(--color-night); --button-foreground: var(--color-headlamp); --button-border: var(--color-night); }
-.button--solid.button--danger { --button-background: var(--color-tail); --button-foreground: var(--color-night); --button-border: var(--color-tail); }
+.button--solid.button--danger { --button-background: var(--color-night); --button-foreground: var(--color-headlamp); --button-border: var(--color-tail); }
 .button--outline.button--brand, .button--ghost.button--brand { --button-foreground: var(--color-dispatch); --button-border: var(--color-dispatch); }
 .button--outline.button--neutral, .button--ghost.button--neutral { --button-foreground: var(--color-night); --button-border: var(--color-night); }
-.button--outline.button--danger, .button--ghost.button--danger { --button-foreground: var(--color-tail); --button-border: var(--color-tail); }
+.button--outline.button--danger, .button--ghost.button--danger { --button-foreground: var(--color-danger-ink); --button-border: var(--color-danger-ink); }
 .button--ghost { border-color: transparent; }
 
 .button:hover:not(:disabled) { background: var(--color-mist); }
 .button--solid.button--brand:hover:not(:disabled) { background: var(--color-night); border-color: var(--color-night); }
 .button--solid.button--neutral:hover:not(:disabled) { background: var(--color-dispatch); border-color: var(--color-dispatch); }
-.button--solid.button--danger:hover:not(:disabled) { background: var(--color-night); border-color: var(--color-night); color: var(--color-headlamp); }
+.button--solid.button--danger:hover:not(:disabled) { background: var(--color-dispatch); border-color: var(--color-dispatch); color: var(--color-headlamp); }
 .button:active:not(:disabled) { transform: translateY(0.0625rem); }
 .button:disabled { cursor: not-allowed; opacity: 0.56; }
 

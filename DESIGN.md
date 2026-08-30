@@ -58,7 +58,7 @@ Guest-arrival operations: numbered claim tickets, curb markings, vehicle glass, 
 
 ## Colors
 
-Night Asphalt is the primary ink and dark surface; Ticket Stock is the warm document-like canvas. Dispatch Cobalt is the primary action and route-marker color. Tail-light Coral is reserved for alert, error, and small directional emphasis, never body text. Windshield Mist supports quiet fields and panels; Headlamp White supplies raised surfaces and inverse text. The initial release is a light system; forced-colors remains system-controlled. Focus uses Cobalt with a Ticket Stock offset so it remains visible on both pale and dark surfaces.
+Night Asphalt is the primary ink and dark surface; Ticket Stock is the warm document-like canvas. Dispatch Cobalt is the primary action and route-marker color. Tail-light Coral is reserved for alert, error, and small directional emphasis, never body text. Windshield Mist supports quiet fields and panels; Headlamp White supplies raised surfaces and inverse text. The initial release is a light system; forced-colors remains system-controlled. Focus uses a Ticket Stock offset with a Headlamp White outer ring on solid actions, and Night Asphalt on pale surfaces, so it remains visible on both pale and dark surfaces.
 
 ## Typography
 
@@ -80,11 +80,11 @@ Controls use the 0.5rem control radius; tickets use 0.75rem. Full pills are only
 
 ### Foundational visual states
 
-All enabled actions show a pointer cursor, Cobalt-based focus ring, hover, and pressed treatment. Disabled and busy actions remain the same size, lose pointer affordance, and cannot activate. Busy state exposes `aria-busy` and a polite status. Reduced motion removes transitions and any later route-line reveal immediately settles to its final state.
+All enabled actions show a pointer cursor, Ticket Stock offset focus treatment, hover, and pressed treatment. Solid actions receive the Headlamp White focus ring; pale surfaces retain a Night Asphalt outline. Disabled and busy actions remain the same size, lose pointer affordance, and cannot activate. Busy state exposes `aria-busy` and a polite status. Reduced motion removes transitions and any later route-line reveal immediately settles to its final state.
 
 ### Buttons and actions
 
-Button presentation is two-axis: `solid`, `outline`, or `ghost` emphasis with `brand`, `neutral`, or `danger` intent. Solid Brand is the primary quote action; Danger is isolated to a consequential action and never used as an ordinary primary CTA. ActionLink shares the same axes for semantic navigation. Both consume component variables that derive from the six-color palette.
+Button presentation is two-axis: `solid`, `outline`, or `ghost` emphasis with `brand`, `neutral`, or `danger` intent. Solid Brand is the primary quote action; Danger is isolated to a consequential action and never used as an ordinary primary CTA. Outline and ghost Danger use the high-contrast Night Asphalt danger ink on light surfaces; Tail-light Coral stays as a dark-surface boundary accent. ActionLink shares the same axes for semantic navigation and becomes genuinely inert when disabled or busy. Both consume component variables that derive from the six-color palette.
 
 ### Navigation and data display
 

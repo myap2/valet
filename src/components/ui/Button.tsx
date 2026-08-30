@@ -1,4 +1,4 @@
-import type { AnchorHTMLAttributes, ButtonHTMLAttributes } from "react";
+import type { AnchorHTMLAttributes, ButtonHTMLAttributes, MouseEvent } from "react";
 import clsx from "clsx";
 
 type ActionPresentation = {
@@ -10,7 +10,10 @@ export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & ActionPresen
   busy?: boolean;
 };
 
-export type ActionLinkProps = AnchorHTMLAttributes<HTMLAnchorElement> & ActionPresentation;
+export type ActionLinkProps = AnchorHTMLAttributes<HTMLAnchorElement> & ActionPresentation & {
+  busy?: boolean;
+  disabled?: boolean;
+};
 
 function actionClassName(
   className: string | undefined,
@@ -46,7 +49,34 @@ export function ActionLink({
   className,
   emphasis = "outline",
   intent = "brand",
+  busy = false,
+  disabled = false,
+  href,
+  onClick,
+  tabIndex,
   ...props
 }: ActionLinkProps) {
-  return <a {...props} className={actionClassName(className, emphasis, intent)} />;
+  const unavailable = disabled || busy;
+
+  function handleClick(event: MouseEvent<HTMLAnchorElement>) {
+    if (unavailable) {
+      event.preventDefault();
+      event.stopPropagation();
+      return;
+    }
+
+    onClick?.(event);
+  }
+
+  return (
+    <a
+      {...props}
+      className={actionClassName(className, emphasis, intent)}
+      href={unavailable ? undefined : href}
+      onClick={handleClick}
+      tabIndex={unavailable ? -1 : tabIndex}
+      aria-busy={busy || undefined}
+      aria-disabled={unavailable || undefined}
+    />
+  );
 }

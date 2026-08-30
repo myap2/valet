@@ -6,6 +6,7 @@
   --color-tail: #e85d45;
   --color-mist: #bcd6d4;
   --color-headlamp: #fffcf5;
+  --color-danger-ink: var(--color-night);
 
   /* Font roles */
   --font-display: "Bricolage Grotesque Variable", Arial, sans-serif;
@@ -29,8 +30,9 @@
   --radius-ticket: 0.75rem;
   --radius-full: 999px;
   --shadow-ticket: 0 0.75rem 1.75rem rgb(16 34 36 / 14%);
-  --shadow-focus: 0 0 0 0.25rem rgb(40 72 200 / 32%);
-  --focus-ring: var(--color-dispatch);
+  --shadow-focus: 0 0 0 0.25rem var(--focus-offset), 0 0 0 0.4375rem var(--focus-ring);
+  --focus-ring: var(--color-headlamp);
+  --focus-outline: var(--color-night);
   --focus-offset: var(--color-ticket);
 
   /* Motion */
@@ -40,7 +42,7 @@
 
   /* Scrollbar */
   --scrollbar-track: var(--color-ticket);
-  --scrollbar-thumb: var(--color-mist);
+  --scrollbar-thumb: var(--color-night);
   --scrollbar-thumb-hover: var(--color-dispatch);
   --scrollbar-thumb-active: var(--color-night);
 }
