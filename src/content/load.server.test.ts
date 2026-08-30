@@ -1,7 +1,11 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+vi.mock("server-only", () => ({}));
+
 import { fallbackContent } from "./defaults";
 import { loadSiteContent } from "./load.server";
+
+import type { SiteContent } from "./types";
 
 const source = (value: unknown) => ({ load: vi.fn().mockResolvedValue(value) });
 
@@ -121,6 +125,49 @@ describe("loadSiteContent", () => {
       "restaurants",
       "weddings",
     ]);
+  });
+
+  it.each([
+    {
+      label: "process steps",
+      value: {
+        process_steps: [
+          { title: "Return", description: "Guide retrieval.", is_visible: true, sort_order: 20 },
+          { title: "Arrival", description: "Guide arrivals.", is_visible: true, sort_order: 10 },
+          { title: "Hidden", description: "Do not display.", is_visible: false, sort_order: 0 },
+        ],
+      },
+      select: (content: SiteContent) => content.processSteps.map((step) => step.title),
+      expected: ["Arrival", "Return"],
+    },
+    {
+      label: "FAQs",
+      value: {
+        faqs: [
+          { question: "Later question?", answer: "Later answer.", is_visible: true, sort_order: 20 },
+          { question: "First question?", answer: "First answer.", is_visible: true, sort_order: 10 },
+          { question: "Hidden question?", answer: "Hidden answer.", is_visible: false, sort_order: 0 },
+        ],
+      },
+      select: (content: SiteContent) => content.faqs.map((faq) => faq.question),
+      expected: ["First question?", "Later question?"],
+    },
+    {
+      label: "service areas",
+      value: {
+        service_areas: [
+          { name: "Later area", description: null, is_primary: false, is_visible: true, sort_order: 20 },
+          { name: "Primary area", description: null, is_primary: true, is_visible: true, sort_order: 10 },
+          { name: "Hidden area", description: null, is_primary: false, is_visible: false, sort_order: 0 },
+        ],
+      },
+      select: (content: SiteContent) => content.serviceAreas.map((area) => area.name),
+      expected: ["Primary area", "Later area"],
+    },
+  ])("normalizes visible $label in editable sort order", async ({ value, select, expected }) => {
+    const content = await loadSiteContent(source(value));
+
+    expect(select(content)).toEqual(expected);
   });
 
   it("uses centralized defaults when a visible source row is malformed", async () => {

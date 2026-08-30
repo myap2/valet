@@ -1,3 +1,5 @@
+import "server-only";
+
 import { fallbackContent } from "./defaults";
 import { normalizeSiteContent, siteContentSourceSchema } from "./schema";
 import { createSupabaseContentSource } from "./source.server";

@@ -1,3 +1,5 @@
+import "server-only";
+
 import { unstable_cache } from "next/cache";
 
 import type { ContentSource } from "./types";
@@ -12,9 +14,9 @@ async function loadSupabaseContent(): Promise<unknown> {
     client.from("services").select("*"),
     client.from("process_steps").select("*"),
     client.from("faqs").select("*"),
-    client.from("testimonials").select("*"),
+    client.from("testimonials").select("*").eq("is_visible", true).eq("is_verified", true),
     client.from("service_areas").select("*"),
-    client.from("trust_items").select("*"),
+    client.from("trust_items").select("*").eq("is_visible", true).eq("is_verified", true),
   ]);
   const responses = [settings, services, processSteps, faqs, testimonials, serviceAreas, trustItems];
   const failure = responses.find((response) => response.error);

@@ -36,6 +36,11 @@ export const fallbackContent: SiteContent = {
     { question: "How do I request a quote?", answer: "Share your event details and the company can follow up with next steps.", sortOrder: 10 },
     { question: "What should I share about parking?", answer: "Include what you know about onsite, offsite, or unknown parking arrangements.", sortOrder: 20 },
     { question: "Where can I find insurance or license details?", answer: "These details are not published in placeholder content. Contact the company for current information.", sortOrder: 30 },
+    { question: "How does tipping work?", answer: "Tipping guidance is not published in placeholder content. Contact the company for current information.", sortOrder: 40 },
+    { question: "How are keys handled?", answer: "Key-handling details are not published in placeholder content. Contact the company for current information.", sortOrder: 50 },
+    { question: "What event size can I request?", answer: "Share your expected vehicle and guest counts so the company can discuss your event needs.", sortOrder: 60 },
+    { question: "What is the cancellation policy?", answer: "Cancellation details are not published in placeholder content. Contact the company for current information.", sortOrder: 70 },
+    { question: "How is liability handled?", answer: "Liability details are not published in placeholder content. Contact the company for current information.", sortOrder: 80 },
   ],
   serviceAreas: [
     { name: "Your service area", description: "Replace with the locations you serve.", isPrimary: true, sortOrder: 10 },
