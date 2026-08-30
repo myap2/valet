@@ -63,11 +63,37 @@ Observed five expected failures: disabled and busy `ActionLink` instances lacked
 
 ### GREEN
 
-`ActionLink` now removes its `href`, leaves the tab order, emits `aria-disabled` and `aria-busy` as applicable, and prevents click activation when disabled or busy. The contrast contract maps danger ink and scrollbar thumb to Night Asphalt, and uses Ticket Stock offset plus Headlamp White focus ring on solid actions. The focused suite passed with 7/7 tests.
+`ActionLink` now removes its `href`, removes itself from the tab order with `tabIndex={-1}`, emits `aria-disabled` and `aria-busy` as applicable, and prevents click activation when disabled or busy. The contrast contract maps danger ink and scrollbar thumb to Night Asphalt, and uses Ticket Stock offset plus Headlamp White focus ring on solid actions. The focused suite passed with 7/7 tests.
 
 ### Verification
 
 - `npm run test:run -- src/components/ui/Button.test.tsx src/styles/tokens.test.ts` — passed, 7/7 tests.
 - `npx -p @google/design.md designmd lint DESIGN.md` — passed with zero errors.
 - Premium strict audit with `--no-write` — passed with zero findings.
+- `npm run verify` — passed: ESLint, TypeScript, Vitest (7/7), and Next.js production build.
+
+## Fix Round 2
+
+### Files changed
+
+- `src/components/ui/Button.tsx` and `src/components/ui/Button.test.tsx`
+- `src/app/globals.css`
+
+### RED
+
+Command:
+
+```text
+npm run test:run -- src/components/ui/Button.test.tsx
+```
+
+Observed two expected failures: disabled and busy `ActionLink` instances did not expose the stable `data-disabled` presentation state marker.
+
+### GREEN
+
+Unavailable ActionLinks now emit `data-disabled`, and all shared hover/pressed selectors explicitly exclude that state. The same marker receives the native disabled button's muted and `not-allowed` visual treatment; enabled ActionLinks continue to omit the marker.
+
+### Verification
+
+- `npm run test:run -- src/components/ui/Button.test.tsx src/styles/tokens.test.ts` — passed, 7/7 tests.
 - `npm run verify` — passed: ESLint, TypeScript, Vitest (7/7), and Next.js production build.

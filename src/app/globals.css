@@ -141,12 +141,13 @@ a[href] {
 .button--outline.button--danger, .button--ghost.button--danger { --button-foreground: var(--color-danger-ink); --button-border: var(--color-danger-ink); }
 .button--ghost { border-color: transparent; }
 
-.button:hover:not(:disabled) { background: var(--color-mist); }
-.button--solid.button--brand:hover:not(:disabled) { background: var(--color-night); border-color: var(--color-night); }
-.button--solid.button--neutral:hover:not(:disabled) { background: var(--color-dispatch); border-color: var(--color-dispatch); }
-.button--solid.button--danger:hover:not(:disabled) { background: var(--color-dispatch); border-color: var(--color-dispatch); color: var(--color-headlamp); }
-.button:active:not(:disabled) { transform: translateY(0.0625rem); }
-.button:disabled { cursor: not-allowed; opacity: 0.56; }
+.button:hover:not(:disabled):not([data-disabled]) { background: var(--color-mist); }
+.button--solid.button--brand:hover:not(:disabled):not([data-disabled]) { background: var(--color-night); border-color: var(--color-night); }
+.button--solid.button--neutral:hover:not(:disabled):not([data-disabled]) { background: var(--color-dispatch); border-color: var(--color-dispatch); }
+.button--solid.button--danger:hover:not(:disabled):not([data-disabled]) { background: var(--color-dispatch); border-color: var(--color-dispatch); color: var(--color-headlamp); }
+.button:active:not(:disabled):not([data-disabled]) { transform: translateY(0.0625rem); }
+.button:disabled,
+.button[data-disabled] { cursor: not-allowed; opacity: 0.56; }
 
 @media (min-width: 48rem) {
   .site-shell { width: min(calc(100% - 3rem), var(--shell-max)); }

@@ -24,6 +24,7 @@ it("keeps an enabled action link operable", async () => {
 
   const link = screen.getByRole("link", { name: /request a quote/i });
   expect(link).toHaveAttribute("href", "#quote");
+  expect(link).not.toHaveAttribute("data-disabled");
 
   await user.click(link);
 
@@ -38,6 +39,7 @@ it("makes a disabled action link non-interactive", async () => {
 
   const link = screen.getByText(/request a quote/i);
   expect(link).toHaveAttribute("aria-disabled", "true");
+  expect(link).toHaveAttribute("data-disabled");
   expect(link).not.toHaveAttribute("href");
   expect(link).toHaveAttribute("tabindex", "-1");
 
@@ -55,6 +57,7 @@ it("makes a busy action link non-interactive and exposes its state", async () =>
   const link = screen.getByText(/request a quote/i);
   expect(link).toHaveAttribute("aria-disabled", "true");
   expect(link).toHaveAttribute("aria-busy", "true");
+  expect(link).toHaveAttribute("data-disabled");
   expect(link).not.toHaveAttribute("href");
 
   await user.click(link);

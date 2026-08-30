@@ -77,6 +77,7 @@ export function ActionLink({
       tabIndex={unavailable ? -1 : tabIndex}
       aria-busy={busy || undefined}
       aria-disabled={unavailable || undefined}
+      data-disabled={unavailable || undefined}
     />
   );
 }
