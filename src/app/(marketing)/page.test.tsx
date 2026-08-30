@@ -87,6 +87,18 @@ it("uses fallback hero text and omits empty optional sections", async () => {
   expect(screen.getAllByRole("link", { name: /request a quote/i }).length).toBeGreaterThan(0);
 });
 
+it("does not reserve a homepage proof wrapper for an empty published payload", async () => {
+  contentLoader.mockResolvedValueOnce({
+    ...fallbackContent,
+    proof: { status: "published", testimonials: [], trustItems: [] },
+  });
+
+  const { container } = render(await HomePage());
+
+  expect(container.querySelector(".proof-section")).toBeNull();
+  expect([...container.querySelectorAll(".site-shell")].some((shell) => shell.childElementCount === 0)).toBe(false);
+});
+
 it("omits ticket route metadata when there are no process steps", () => {
   render(<ArrivalTicket settings={fallbackContent.settings} steps={[]} />);
 

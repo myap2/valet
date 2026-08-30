@@ -78,7 +78,7 @@ export default async function HomePage() {
         <Link className="text-link" href="/how-it-works#faq">Read the full process <span aria-hidden="true">→</span></Link>
       </section> : null}
 
-      {content.proof.status === "published" ? <div className="site-shell"><ProofSection proof={content.proof} /></div> : null}
+      {content.proof.status === "published" && (content.proof.testimonials.length > 0 || content.proof.trustItems.length > 0) ? <div className="site-shell"><ProofSection proof={content.proof} /></div> : null}
       <div className="site-shell"><CallToAction settings={settings} title="Plan the arrival handoff"><p>Tell us the location, timing, expected vehicle count, and parking details you know today.</p></CallToAction></div>
     </>
   );

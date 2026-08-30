@@ -316,7 +316,8 @@
 .mobile-actions > a, .mobile-actions__unavailable { display: grid; min-height: 2.75rem; place-items: center; border: 1px solid var(--color-night); color: var(--color-night); font-weight: 700; text-decoration: none; }
 .mobile-actions a:first-child { border-radius: var(--radius-control) 0 0 var(--radius-control); background: var(--color-dispatch); border-color: var(--color-dispatch); color: var(--color-headlamp); }
 .mobile-actions a:last-child, .mobile-actions__unavailable { border-radius: 0 var(--radius-control) var(--radius-control) 0; }
-.mobile-actions__unavailable { opacity: 0.55; }
+.mobile-actions__unavailable { grid-template-rows: 1fr auto; padding: var(--space-1) var(--space-2); opacity: 0.7; }
+.mobile-actions__guidance { display: block; max-width: 11ch; font-size: 0.625rem; font-weight: 650; line-height: 1.1; text-align: center; }
 
 .interim-page { padding-block: var(--space-7); }
 .interim-page h1, .interim-page h2 { font-family: var(--font-display); letter-spacing: -0.04em; }

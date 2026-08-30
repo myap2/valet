@@ -8,7 +8,7 @@ export function MobileActions({ settings }: { readonly settings: SiteSettings })
   return (
     <aside className="mobile-actions" aria-label="Quick actions">
       <Link href="/request-a-quote">Quote</Link>
-      {contact ? <a href={`tel:${contact.phone}`}>Call</a> : <div className="mobile-actions__unavailable"><span aria-disabled="true">Call</span><span className="visually-hidden" role="status">Contact setup is needed before calling can be published.</span></div>}
+      {contact ? <a href={`tel:${contact.phone}`}>Call</a> : <div className="mobile-actions__unavailable"><span aria-disabled="true">Call</span><small className="mobile-actions__guidance" role="status">Contact setup needed</small></div>}
     </aside>
   );
 }

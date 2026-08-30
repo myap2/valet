@@ -2,6 +2,7 @@ import type { SiteProof } from "../../content/types";
 
 export function ProofSection({ proof }: { readonly proof: SiteProof }) {
   if (proof.status === "hidden") return null;
+  if (proof.testimonials.length === 0 && proof.trustItems.length === 0) return null;
 
   return (
     <section className="proof-section" aria-labelledby="proof-heading">

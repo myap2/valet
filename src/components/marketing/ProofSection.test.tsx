@@ -7,6 +7,12 @@ it("renders no claim when proof is hidden", () => {
   expect(container).toBeEmptyDOMElement();
 });
 
+it("renders no shell when a published proof payload has no records", () => {
+  const { container } = render(<ProofSection proof={{ status: "published", testimonials: [], trustItems: [] }} />);
+
+  expect(container).toBeEmptyDOMElement();
+});
+
 it("renders only published proof records", () => {
   render(
     <ProofSection

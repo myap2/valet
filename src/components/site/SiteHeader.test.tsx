@@ -98,5 +98,7 @@ it("labels unavailable mobile call action with setup guidance instead of a false
   render(<MobileActions settings={fallbackContent.settings} />);
 
   expect(screen.getByText(/^call$/i)).not.toHaveAttribute("href");
-  expect(screen.getByText(/contact setup is needed/i)).toBeInTheDocument();
+  const guidance = screen.getByRole("status");
+  expect(guidance).toHaveTextContent(/contact setup needed/i);
+  expect(guidance).not.toHaveClass("visually-hidden");
 });
