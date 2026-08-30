@@ -23,6 +23,13 @@ describe("loadSiteContent", () => {
     expect(content.proof).toEqual({ status: "hidden" });
   });
 
+  it("keeps fallback homepage content explicit about valet parking", () => {
+    expect(fallbackContent.settings.homepageHeadline).toMatch(/professional valet parking/i);
+    expect(fallbackContent.settings.homepageBody).toMatch(/park and return guest vehicles/i);
+    expect(fallbackContent.settings.servicesIntro).toMatch(/valet parking/i);
+    expect(fallbackContent.settings.processIntro).toMatch(/valet parking/i);
+  });
+
   it("publishes only verified and visible proof records", async () => {
     const content = await loadSiteContent(
       source({

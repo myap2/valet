@@ -202,10 +202,10 @@
 .arrival-ticket__topline strong { color: var(--color-dispatch); }
 
 .arrival-ticket__body { padding: var(--space-5) var(--space-4) var(--space-4); }
-.arrival-ticket h2 { max-width: 10ch; font-size: clamp(2rem, 6vw, 3.3rem); }
+.arrival-ticket h2 { max-width: 12ch; font-size: clamp(2rem, 6vw, 3.3rem); }
 
 .arrival-ticket dl { display: grid; gap: var(--space-3); margin: var(--space-6) 0 0; }
-.arrival-ticket dl div { display: grid; grid-template-columns: 6.5rem 1fr; gap: var(--space-2); }
+.arrival-ticket dl div { display: grid; grid-template-columns: minmax(6.5rem, 7.5rem) 1fr; gap: var(--space-2); }
 .arrival-ticket dt { font-family: var(--font-mono); font-size: 0.7rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
 .arrival-ticket dd { margin: 0; }
 

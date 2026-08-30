@@ -9,11 +9,11 @@ export const fallbackContent: SiteContent = {
     email: "hello@example.com",
     primaryServiceAreaSummary: "Your service area",
     businessTimezone: "America/Denver",
-    homepageHeadline: "A clear arrival plan starts with a conversation.",
-    homepageBody:
-      "This editable launch content is a placeholder until your company details are ready to publish.",
-    servicesIntro: "Explore the arrival-support services available for your event or venue.",
-    processIntro: "A simple, editable outline for planning guest arrivals and departures.",
+    homepageHeadline: "Professional valet parking for events and venues.",
+  homepageBody:
+      "Professional valet parking helps park and return guest vehicles for events and venues.",
+    servicesIntro: "Explore valet parking services for your event, venue, or ongoing guest-arrival needs.",
+    processIntro: "See how valet parking moves from vehicle drop-off through key handoff to vehicle return.",
     aboutIntro: "Replace this placeholder with your company story and operating principles.",
     isPlaceholderBranding: true,
   },
@@ -28,9 +28,9 @@ export const fallbackContent: SiteContent = {
     { slug: "recurring-commercial", name: "Recurring commercial valet", description: "Recurring valet support for commercial locations.", sortOrder: 80 },
   ],
   processSteps: [
-    { title: "Plan", description: "Share the event details, guest volume, and parking information.", sortOrder: 10 },
-    { title: "Prepare", description: "Confirm an arrival and handoff plan before service begins.", sortOrder: 20 },
-    { title: "Welcome", description: "Guide guests through a clear arrival and retrieval process.", sortOrder: 30 },
+    { title: "Vehicle drop-off", description: "Share the event, venue, guest volume, and parking details.", sortOrder: 10 },
+    { title: "Key handoff", description: "Confirm the handoff details needed before valet parking begins.", sortOrder: 20 },
+    { title: "Vehicle return", description: "Plan how guest vehicles return at the end of the visit or event.", sortOrder: 30 },
   ],
   faqs: [
     { question: "How do I request a quote?", answer: "Share your event details and the company can follow up with next steps.", sortOrder: 10 },

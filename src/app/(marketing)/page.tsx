@@ -11,7 +11,7 @@ import { getPublishedContact } from "../../components/site/contact";
 import { fallbackContent } from "../../content/defaults";
 import { loadSiteContent } from "../../content/load.server";
 
-export const metadata: Metadata = { title: "Valet service for organized guest arrivals" };
+export const metadata: Metadata = { title: "Professional valet parking for events and venues" };
 
 export default async function HomePage() {
   const content = await loadSiteContent();
@@ -26,11 +26,11 @@ export default async function HomePage() {
     <>
       <section className="hero site-shell">
         <div className="hero__copy">
-          <p className="eyebrow">Guest arrival operations</p>
+          <p className="eyebrow">Professional valet parking</p>
           <h1>{headline}</h1>
           {homepageBody ? <p className="hero__body">{homepageBody}</p> : null}
           <div className="hero__actions">
-            <Link className="button button--solid button--brand" href="/request-a-quote">Request a quote</Link>
+            <Link className="button button--solid button--brand" href="/request-a-quote">Request a valet quote</Link>
             {contact ? <a className="button button--outline button--neutral" href={`tel:${contact.phone}`}>Call now</a> : <span className="setup-guidance">Call setup is needed before this action can be published.</span>}
           </div>
         </div>
@@ -38,7 +38,7 @@ export default async function HomePage() {
       </section>
 
       {servicePreview.length > 0 ? <section className="content-section site-shell" aria-labelledby="service-preview-heading">
-        <SectionHeading id="service-preview-heading" eyebrow="Service types" title="Services for arrival operations">
+        <SectionHeading id="service-preview-heading" eyebrow="Service types" title="Valet parking services">
           {settings.servicesIntro?.trim() ? <p>{settings.servicesIntro}</p> : null}
         </SectionHeading>
         <div className="service-grid">
@@ -48,7 +48,7 @@ export default async function HomePage() {
       </section> : null}
 
       {content.processSteps.length > 0 ? <section className="content-section path-section site-shell" aria-labelledby="process-heading">
-        <SectionHeading id="process-heading" eyebrow="Arrival path" title="How the arrival plan moves">
+        <SectionHeading id="process-heading" eyebrow="Valet parking process" title="How valet parking works">
           {settings.processIntro?.trim() ? <p>{settings.processIntro}</p> : null}
         </SectionHeading>
         <ArrivalPath steps={content.processSteps} />

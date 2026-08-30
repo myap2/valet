@@ -21,8 +21,8 @@ it("renders the homepage conversion sections and quote actions", async () => {
   render(await HomePage());
 
   for (const heading of [
-    /services for arrival operations/i,
-    /how the arrival plan moves/i,
+    /valet parking services/i,
+    /how valet parking works/i,
     /keys and incident notes/i,
     /service area/i,
     /common questions/i,
@@ -32,7 +32,23 @@ it("renders the homepage conversion sections and quote actions", async () => {
   }
 
   expect(screen.getAllByRole("link", { name: /request a quote/i }).length).toBeGreaterThan(0);
-  expect(screen.getByRole("article", { name: /arrival ticket/i })).toBeInTheDocument();
+  expect(screen.getByRole("article", { name: /valet claim ticket/i })).toBeInTheDocument();
+});
+
+it("makes professional valet parking unmistakable in the first viewport and claim ticket", async () => {
+  render(await HomePage());
+
+  expect(screen.getByText(/^professional valet parking$/i)).toBeInTheDocument();
+  expect(screen.getByRole("heading", { level: 1, name: /professional valet parking for events and venues/i })).toBeInTheDocument();
+  expect(screen.getByText(/park and return guest vehicles/i)).toBeInTheDocument();
+  expect(screen.getAllByRole("link", { name: /request a valet quote/i }).length).toBeGreaterThan(0);
+  expect(screen.getByRole("heading", { name: /valet parking services/i })).toBeInTheDocument();
+  expect(screen.getByRole("heading", { name: /how valet parking works/i })).toBeInTheDocument();
+
+  const ticket = screen.getByRole("article", { name: /valet claim ticket/i });
+  expect(ticket).toHaveTextContent(/vehicle drop-off/i);
+  expect(ticket).toHaveTextContent(/key handoff/i);
+  expect(ticket).toHaveTextContent(/vehicle return/i);
 });
 
 it("uses an ordered list for the arrival process", () => {
@@ -52,7 +68,7 @@ it("uses second-level headings for service and process route content", async () 
 
   render(await HowItWorksPage());
   expect(screen.getByRole("heading", { level: 1, name: /shared plan/i })).toBeInTheDocument();
-  expect(screen.getByRole("heading", { level: 2, name: /^plan$/i })).toBeInTheDocument();
+  expect(screen.getByRole("heading", { level: 2, name: /vehicle drop-off/i })).toBeInTheDocument();
 });
 
 it("connects named sections to a real heading ID", () => {
@@ -81,8 +97,8 @@ it("uses fallback hero text and omits empty optional sections", async () => {
   render(await HomePage());
 
   expect(screen.getByRole("heading", { level: 1, name: fallbackContent.settings.homepageHeadline })).toBeInTheDocument();
-  expect(screen.queryByRole("heading", { name: /services for arrival operations/i })).not.toBeInTheDocument();
-  expect(screen.queryByRole("heading", { name: /how the arrival plan moves/i })).not.toBeInTheDocument();
+  expect(screen.queryByRole("heading", { name: /valet parking services/i })).not.toBeInTheDocument();
+  expect(screen.queryByRole("heading", { name: /how valet parking works/i })).not.toBeInTheDocument();
   expect(screen.queryByRole("heading", { name: /common questions/i })).not.toBeInTheDocument();
   expect(screen.getAllByRole("link", { name: /request a quote/i }).length).toBeGreaterThan(0);
 });
