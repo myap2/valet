@@ -8,13 +8,13 @@ import { FileUpload } from "../../components/forms/FileUpload";
 import { FormErrorSummary } from "../../components/forms/FormErrorSummary";
 import { FormField } from "../../components/forms/FormField";
 import { InlineStatus } from "../../components/forms/InlineStatus";
+import { useUnsavedGuard } from "../../components/forms/use-unsaved-guard";
 import { Dialog } from "../../components/ui/Dialog";
 import type { Service } from "../../content/types";
 import { unavailableQuoteGateway } from "./quote-gateway.client";
 import { createQuoteRequestSchema, normalizeQuoteRequest } from "./schema";
 import { QuoteStepper, quoteStepLabel, quoteSteps } from "./QuoteStepper";
 import type { QuoteGateway, QuoteRequestInput, QuoteStep } from "./types";
-import { useUnsavedGuard } from "./use-unsaved-guard";
 
 type QuoteFormProps = { services: readonly Service[]; minimumDate: string; gateway?: QuoteGateway; contact?: { phone: string; email: string; phoneDisplay: string }; navigate?: (href: string) => void };
 const fields: Record<QuoteStep, Array<keyof QuoteRequestInput>> = { contact: ["name", "organization", "email", "phone", "eventAddress", "serviceId"], schedule: ["eventDate", "startTime", "endTime", "endsNextDay", "estimatedVehicles", "estimatedGuests", "engagement"], parking: ["parkingLocation", "parkingDescription", "specialInstructions"], review: [] };

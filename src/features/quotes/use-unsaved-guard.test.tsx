@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
 
-import { useUnsavedGuard } from "./use-unsaved-guard";
+import { useUnsavedGuard } from "../../components/forms/use-unsaved-guard";
 
 function GuardHarness({ leave }: { leave: (href: string) => void }) {
   const guard = useUnsavedGuard(true, leave);

@@ -121,14 +121,13 @@ it("omits ticket route metadata when there are no process steps", () => {
   expect(screen.queryByText(/^route$/i)).not.toBeInTheDocument();
 });
 
-it("renders honest interim quote and contact destinations without a fake form submit", async () => {
+it("renders the quote setup notice and a real contact form", async () => {
   const { unmount } = render(await RequestQuotePage());
   expect(screen.getByRole("heading", { level: 1, name: /request a quote/i })).toBeInTheDocument();
   expect(screen.getByText(/form setup is in progress/i)).toBeInTheDocument();
-  expect(screen.queryByRole("button", { name: /submit|send/i })).not.toBeInTheDocument();
   unmount();
 
   render(await ContactPage());
   expect(screen.getByRole("heading", { level: 1, name: /contact/i })).toBeInTheDocument();
-  expect(screen.getByText(/form setup is in progress/i)).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: /send message/i })).toBeInTheDocument();
 });

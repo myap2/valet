@@ -370,6 +370,19 @@
 .dialog h2 { margin: 0; font-family: var(--font-display); }
 .quote-thank-you { padding-block: var(--space-8); }
 .quote-thank-you > p { max-width: 38rem; margin-top: var(--space-4); font-size: 1.125rem; }
+.contact-page { display: grid; gap: var(--space-5); padding-block: var(--space-7); }
+.contact-page__intro { padding: var(--space-5); border: 1px solid var(--color-night); border-radius: var(--radius-ticket); background: var(--color-mist); }
+.contact-page__intro h1 { margin: 0; font-family: var(--font-display); font-size: clamp(2.75rem, 7vw, 5rem); line-height: .98; letter-spacing: -.05em; }
+.contact-page__intro > p:not(.eyebrow) { max-width: 38rem; margin: var(--space-4) 0 0; font-size: 1.125rem; }
+.contact-page__actions, .contact-confirmation__actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-5); }
+.contact-page__setup { padding-left: var(--space-3); border-left: 3px solid var(--color-tail); }
+.contact-form-panel { padding: var(--space-5); border: 1px solid var(--color-night); border-radius: var(--radius-ticket); background: var(--color-headlamp); }
+.contact-form { display: grid; gap: var(--space-4); }
+.contact-form .button { justify-self: start; min-width: 10rem; }
+.contact-honeypot { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.contact-confirmation { padding-block: var(--space-8); }
+.contact-confirmation h1 { margin: 0; font-family: var(--font-display); font-size: clamp(2.5rem, 6vw, 4.5rem); line-height: .98; letter-spacing: -.045em; }
+.contact-confirmation > p { max-width: 38rem; margin-top: var(--space-4); font-size: 1.125rem; }
 .quote-review dd { overflow-wrap: anywhere; }
 
 @keyframes route-reveal { from { transform: scaleX(0); } to { transform: scaleX(1); } }
@@ -406,6 +419,8 @@
   .quote-experience { grid-template-columns: 15rem minmax(0, 1fr); align-items: start; padding-block: var(--space-8); }
   .quote-experience__ticket { position: sticky; top: var(--space-4); }
   .quote-form__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .contact-page { grid-template-columns: minmax(15rem, .75fr) minmax(0, 1fr); align-items: start; padding-block: var(--space-8); }
+  .contact-page__intro { position: sticky; top: var(--space-4); }
   .quote-form__grid > .file-upload, .quote-form__grid > .quote-form__fieldset, .quote-form__grid > .checkbox-field, .quote-form__grid > .form-field:has(textarea) { grid-column: 1 / -1; }
 }
 
