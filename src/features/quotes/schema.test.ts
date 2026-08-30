@@ -44,4 +44,9 @@ describe("createQuoteRequestSchema", () => {
     expect(schema.safeParse({ ...valid, endTime: "18:00" }).success).toBe(false);
     expect(schema.safeParse({ ...valid, endTime: "18:00", endsNextDay: true }).success).toBe(true);
   });
+
+  it("requires a real configured minimum date instead of a permissive default", () => {
+    expect(() => createQuoteRequestSchema("0000-01-01")).toThrow(/minimum date/i);
+    expect(() => createQuoteRequestSchema("2030-02-30")).toThrow(/minimum date/i);
+  });
 });

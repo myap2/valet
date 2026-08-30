@@ -4,7 +4,7 @@ import { vi } from "vitest";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: vi.fn(), push: vi.fn() }) }));
 
-import { QuoteForm } from "./QuoteForm";
+import { createSubmissionToken, QuoteForm } from "./QuoteForm";
 
 const services = [
   { id: "22222222-2222-4222-8222-222222222222", slug: "weddings", name: "Weddings", description: "Arrival support.", sortOrder: 1 },
@@ -42,6 +42,23 @@ it("routes an invalid step to its first invalid field without initial heading au
 
   await waitFor(() => expect(screen.getByLabelText(/^name/i)).toHaveFocus());
   expect(screen.getByRole("alert")).toHaveTextContent(/check the highlighted fields/i);
+});
+
+it("focuses Email when it is the first invalid contact field", async () => {
+  const user = userEvent.setup();
+  render(<QuoteForm services={services} minimumDate="2030-01-01" gateway={gateway} />);
+  await user.type(screen.getByLabelText(/^name/i), "Jordan Lee");
+
+  await user.click(screen.getByRole("button", { name: /^continue/i }));
+
+  await waitFor(() => expect(screen.getByLabelText(/^email/i)).toHaveFocus());
+});
+
+it("never falls back to a duplicate submission token when random UUID generation is unavailable", () => {
+  vi.stubGlobal("crypto", { randomUUID: undefined });
+
+  expect(() => createSubmissionToken()).toThrow(/random UUID/i);
+  vi.unstubAllGlobals();
 });
 
 it("keeps entered values and files when the gateway is unavailable", async () => {

@@ -1,10 +1,10 @@
 import { z } from "zod";
 
-import type { QuoteRequestInput } from "./types";
+import { quoteAttachmentMimeTypes, type QuoteRequestInput } from "./types";
 
 export const MAX_QUOTE_ATTACHMENTS = 3;
 export const MAX_QUOTE_ATTACHMENT_BYTES = 10 * 1024 * 1024;
-export const acceptedQuoteAttachmentTypes = ["image/jpeg", "image/png", "image/webp", "application/pdf"] as const;
+export const acceptedQuoteAttachmentTypes = quoteAttachmentMimeTypes;
 
 function isIsoCalendarDate(value: string) {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
@@ -14,7 +14,12 @@ function isIsoCalendarDate(value: string) {
   return parsed.getUTCFullYear() === Number(year) && parsed.getUTCMonth() + 1 === Number(month) && parsed.getUTCDate() === Number(day);
 }
 
-export function createQuoteRequestSchema(minimumDate: string) { return z
+export function createQuoteRequestSchema(minimumDate: string) {
+  if (!isIsoCalendarDate(minimumDate)) {
+    throw new RangeError("A valid minimum date is required.");
+  }
+
+  return z
   .object({
     submissionToken: z.string().uuid(),
     name: z.string().trim().min(2, "Enter your name.").max(100),
@@ -37,9 +42,8 @@ export function createQuoteRequestSchema(minimumDate: string) { return z
   .refine((value) => value.endsNextDay || value.endTime > value.startTime, {
     path: ["endTime"],
     message: "End time must be later than start time, or choose next-day end.",
-  }); }
-
-export const quoteRequestSchema = createQuoteRequestSchema("0000-01-01");
+  });
+}
 
 export function normalizeQuoteRequest(values: QuoteRequestInput): QuoteRequestInput {
   return Object.fromEntries(

@@ -18,19 +18,24 @@ import { useUnsavedGuard } from "./use-unsaved-guard";
 
 type QuoteFormProps = { services: readonly Service[]; minimumDate: string; gateway?: QuoteGateway; contact?: { phone: string; email: string; phoneDisplay: string }; navigate?: (href: string) => void };
 const fields: Record<QuoteStep, Array<keyof QuoteRequestInput>> = { contact: ["name", "organization", "email", "phone", "eventAddress", "serviceId"], schedule: ["eventDate", "startTime", "endTime", "endsNextDay", "estimatedVehicles", "estimatedGuests", "engagement"], parking: ["parkingLocation", "parkingDescription", "specialInstructions"], review: [] };
-const token = () => typeof crypto?.randomUUID === "function" ? crypto.randomUUID() : "11111111-1111-4111-8111-111111111111";
+export function createSubmissionToken() {
+  if (typeof globalThis.crypto?.randomUUID !== "function") {
+    throw new Error("Secure random UUID generation is required for quote submissions.");
+  }
+  return globalThis.crypto.randomUUID();
+}
 
 export function QuoteForm({ services, minimumDate, gateway = unavailableQuoteGateway, contact, navigate = (href) => window.location.replace(href) }: QuoteFormProps) {
   const [step, setStep] = useState<QuoteStep>("contact"); const [files, setFiles] = useState<File[]>([]); const [status, setStatus] = useState<string>();
   const headingRef = useRef<HTMLHeadingElement>(null); const navigated = useRef(false);
-  const form = useForm<QuoteRequestInput>({ resolver: zodResolver(createQuoteRequestSchema(minimumDate)), shouldUnregister: false, defaultValues: { submissionToken: token(), name: "", organization: "", email: "", phone: "", eventAddress: "", serviceId: "", eventDate: "", startTime: "", endTime: "", endsNextDay: false, estimatedVehicles: 1, estimatedGuests: 1, engagement: "one_time", parkingLocation: "unknown", parkingDescription: "", specialInstructions: "" } });
-  const { register, trigger, formState: { errors, isDirty, isSubmitting }, setError, handleSubmit, setFocus } = form;
+  const form = useForm<QuoteRequestInput>({ resolver: zodResolver(createQuoteRequestSchema(minimumDate)), shouldUnregister: false, defaultValues: { submissionToken: createSubmissionToken(), name: "", organization: "", email: "", phone: "", eventAddress: "", serviceId: "", eventDate: "", startTime: "", endTime: "", endsNextDay: false, estimatedVehicles: 1, estimatedGuests: 1, engagement: "one_time", parkingLocation: "unknown", parkingDescription: "", specialInstructions: "" } });
+  const { register, trigger, getFieldState, formState: { errors, isDirty, isSubmitting }, setError, handleSubmit, setFocus } = form;
   const values = useWatch({ control: form.control }); const currentIndex = quoteSteps.indexOf(step);
   const guard = useUnsavedGuard(isDirty, (href) => window.location.assign(href));
   useEffect(() => { if (navigated.current) headingRef.current?.focus(); }, [step]);
   const goToError = useCallback((field?: keyof QuoteRequestInput) => { const target = quoteSteps.find((candidate) => field && fields[candidate].includes(field)) ?? "contact"; navigated.current = true; setStep(target); if (field) setTimeout(() => setFocus(field), 0); }, [setFocus]);
   const currentErrors = useMemo(() => fields[step].flatMap((name) => errors[name]?.message ? [{ id: `quote-${name}`, message: errors[name]?.message ?? "" }] : []), [errors, step]);
-  const move = async (next: QuoteStep) => { setStatus(undefined); if (quoteSteps.indexOf(next) <= currentIndex) { navigated.current = true; setStep(next); return; } if (await trigger(fields[step])) { navigated.current = true; setStep(next); } else goToError(fields[step].find((name) => errors[name]) ?? fields[step][0]); };
+  const move = async (next: QuoteStep) => { setStatus(undefined); if (quoteSteps.indexOf(next) <= currentIndex) { navigated.current = true; setStep(next); return; } if (await trigger(fields[step])) { navigated.current = true; setStep(next); } else goToError(fields[step].find((name) => getFieldState(name).invalid) ?? fields[step][0]); };
   const succeed = useCallback((reference: string) => { guard.disarm(); sessionStorage.setItem(`quote-success:${reference}`, "1"); navigate(`/request-a-quote/thank-you?reference=${encodeURIComponent(reference)}`); }, [guard, navigate]);
   const onValid = useCallback(async (submitted: QuoteRequestInput) => { setStatus(undefined); try { const result = await gateway.submit(normalizeQuoteRequest(submitted), files); if (result.status === "success") return succeed(result.reference); if (result.status === "validation_error") { Object.entries(result.fieldErrors).forEach(([name, message]) => { if (message) setError(name as keyof QuoteRequestInput, { message }); }); goToError(Object.keys(result.fieldErrors)[0] as keyof QuoteRequestInput); } setStatus(result.message); } catch { setStatus("Online submission is unavailable right now. Your request has not been sent or stored; review your details and try again later."); } }, [files, gateway, goToError, setError, succeed]);
   const onInvalid = useCallback((invalid: Partial<Record<keyof QuoteRequestInput, unknown>>) => goToError(Object.keys(invalid)[0] as keyof QuoteRequestInput), [goToError]);
