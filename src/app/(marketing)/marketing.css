@@ -336,7 +336,7 @@
 .quote-stepper [aria-current="step"] { border-left-color: var(--color-dispatch); background: var(--color-headlamp); font-weight: 700; }
 .quote-stepper button { cursor: pointer; text-decoration: underline; text-underline-offset: 0.18em; }
 .quote-form { padding: var(--space-5); border: 1px solid var(--color-night); border-radius: var(--radius-ticket); background: var(--color-headlamp); }
-.quote-form__header h1, .quote-thank-you h1 { margin: 0; font-family: var(--font-display); font-size: clamp(2.25rem, 6vw, 4rem); line-height: 0.98; letter-spacing: -0.045em; }
+.quote-form__header h2, .quote-thank-you h1 { margin: 0; font-family: var(--font-display); font-size: clamp(2.25rem, 6vw, 4rem); line-height: 0.98; letter-spacing: -0.045em; }
 .quote-form__header > p:last-child { margin: var(--space-3) 0 var(--space-5); }
 .quote-form__grid { display: grid; gap: var(--space-4); }
 .form-field, .file-upload { display: grid; gap: var(--space-1); }
@@ -365,11 +365,12 @@
 .quote-review button { grid-column: 2; grid-row: 1 / span 2; }
 .quote-review__notice { margin: var(--space-4) 0; padding: var(--space-3); background: var(--color-mist); }
 .quote-form__actions, .quote-thank-you__actions, .dialog__actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-5); }
-.dialog-backdrop { position: fixed; z-index: 20; inset: 0; display: grid; place-items: center; padding: var(--space-4); background: color-mix(in srgb, var(--color-night) 55%, transparent); }
-.dialog { width: min(100%, 30rem); padding: var(--space-5); border: 1px solid var(--color-night); border-radius: var(--radius-ticket); background: var(--color-headlamp); }
+.dialog { width: min(calc(100% - 2 * var(--space-4)), 30rem); padding: var(--space-5); border: 1px solid var(--color-night); border-radius: var(--radius-ticket); background: var(--color-headlamp); }
+.dialog::backdrop { background: color-mix(in srgb, var(--color-night) 55%, transparent); }
 .dialog h2 { margin: 0; font-family: var(--font-display); }
 .quote-thank-you { padding-block: var(--space-8); }
 .quote-thank-you > p { max-width: 38rem; margin-top: var(--space-4); font-size: 1.125rem; }
+.quote-review dd { overflow-wrap: anywhere; }
 
 @keyframes route-reveal { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 

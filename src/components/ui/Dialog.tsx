@@ -5,24 +5,20 @@ import { useEffect, useRef } from "react";
 type DialogProps = { open: boolean; title: string; children: React.ReactNode; onClose(): void };
 
 export function Dialog({ open, title, children, onClose }: DialogProps) {
-  const dialogRef = useRef<HTMLDivElement>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const returnFocus = useRef<HTMLElement | null>(null);
   useEffect(() => {
-    if (!open) return;
     const dialog = dialogRef.current;
-    const initial = dialog?.querySelector<HTMLElement>("[data-dialog-initial-focus]");
-    initial?.focus();
-    const keydown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
-      if (event.key !== "Tab" || !dialog) return;
-      const items = Array.from(dialog.querySelectorAll<HTMLElement>("button:not([disabled]), [href], input:not([disabled])"));
-      if (!items.length) return;
-      const first = items[0]; const last = items[items.length - 1];
-      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
-      if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
-    };
-    document.addEventListener("keydown", keydown);
-    return () => document.removeEventListener("keydown", keydown);
-  }, [onClose, open]);
-  if (!open) return null;
-  return <div className="dialog-backdrop" role="presentation"><div ref={dialogRef} className="dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title"><h2 id="dialog-title">{title}</h2>{children}</div></div>;
+    if (!dialog) return;
+    if (open) {
+      returnFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      if (typeof dialog.showModal === "function" && !dialog.open) dialog.showModal();
+      else dialog.setAttribute("open", "");
+      dialog.querySelector<HTMLElement>("[data-dialog-initial-focus]")?.focus();
+    } else if (dialog.open) {
+      if (typeof dialog.close === "function") dialog.close(); else dialog.removeAttribute("open");
+      returnFocus.current?.focus();
+    }
+  }, [open]);
+  return <dialog ref={dialogRef} className="dialog" aria-labelledby="dialog-title" aria-modal="true" onCancel={(event) => { event.preventDefault(); onClose(); }} onClose={onClose}><h2 id="dialog-title">{title}</h2>{children}</dialog>;
 }

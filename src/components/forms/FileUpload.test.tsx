@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { useState } from "react";
 import { vi } from "vitest";
 
 import { FileUpload } from "./FileUpload";
@@ -28,4 +29,25 @@ it("keeps valid files when a selected file has an unsupported type", async () =>
 
   expect(onChange).toHaveBeenCalledWith([expect.objectContaining({ name: "parking.pdf" })]);
   expect(screen.getByRole("alert")).toHaveTextContent(/JPG, PNG, WebP, or PDF/i);
+});
+
+it("shows file details, deduplicates selections, and allows removal then reselection", async () => {
+  const user = userEvent.setup({ applyAccept: false });
+  const file = new File(["map"], "arrival-map.pdf", { type: "application/pdf" });
+  function StatefulUpload() {
+    const [files, setFiles] = useState<File[]>([]);
+    return <FileUpload value={files} onChange={setFiles} />;
+  }
+
+  render(<StatefulUpload />);
+  const input = screen.getByLabelText(/parking photos or map/i);
+  await user.upload(input, file);
+  expect(screen.getByText("arrival-map.pdf")).toBeInTheDocument();
+  expect(screen.getByText(/application\/pdf/i)).toBeInTheDocument();
+  await user.upload(input, file);
+  expect(screen.getAllByText("arrival-map.pdf")).toHaveLength(1);
+  await user.click(screen.getByRole("button", { name: /remove arrival-map.pdf/i }));
+  expect(screen.queryByText("arrival-map.pdf")).not.toBeInTheDocument();
+  await user.upload(input, file);
+  expect(screen.getByText("arrival-map.pdf")).toBeInTheDocument();
 });

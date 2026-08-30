@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { useForm, useWatch } from "react-hook-form";
 
 import { FileUpload } from "../../components/forms/FileUpload";
@@ -11,87 +11,43 @@ import { InlineStatus } from "../../components/forms/InlineStatus";
 import { Dialog } from "../../components/ui/Dialog";
 import type { Service } from "../../content/types";
 import { unavailableQuoteGateway } from "./quote-gateway.client";
-import { normalizeQuoteRequest, quoteRequestSchema } from "./schema";
+import { createQuoteRequestSchema, normalizeQuoteRequest } from "./schema";
 import { QuoteStepper, quoteStepLabel, quoteSteps } from "./QuoteStepper";
 import type { QuoteGateway, QuoteRequestInput, QuoteStep } from "./types";
 import { useUnsavedGuard } from "./use-unsaved-guard";
 
-type QuoteFormProps = { services: readonly Service[]; gateway?: QuoteGateway; contact?: { phone: string; email: string; phoneDisplay: string } };
-const fields: Record<QuoteStep, Array<keyof QuoteRequestInput>> = {
-  contact: ["name", "email", "phone", "eventAddress", "serviceType"],
-  schedule: ["eventDate", "startTime", "endTime", "endsNextDay", "estimatedVehicles", "estimatedGuests", "engagement"],
-  parking: ["parkingLocation", "parkingDescription", "specialInstructions"],
-  review: [],
-};
+type QuoteFormProps = { services: readonly Service[]; minimumDate: string; gateway?: QuoteGateway; contact?: { phone: string; email: string; phoneDisplay: string }; navigate?: (href: string) => void };
+const fields: Record<QuoteStep, Array<keyof QuoteRequestInput>> = { contact: ["name", "organization", "email", "phone", "eventAddress", "serviceId"], schedule: ["eventDate", "startTime", "endTime", "endsNextDay", "estimatedVehicles", "estimatedGuests", "engagement"], parking: ["parkingLocation", "parkingDescription", "specialInstructions"], review: [] };
+const token = () => typeof crypto?.randomUUID === "function" ? crypto.randomUUID() : "11111111-1111-4111-8111-111111111111";
 
-function inputError(error?: { message?: string }) { return error?.message; }
-
-export function QuoteForm({ services, gateway = unavailableQuoteGateway, contact }: QuoteFormProps) {
-  const [step, setStep] = useState<QuoteStep>("contact");
-  const [files, setFiles] = useState<File[]>([]);
-  const [status, setStatus] = useState<string>();
-  const headingRef = useRef<HTMLHeadingElement>(null);
-  const form = useForm<QuoteRequestInput>({
-    resolver: zodResolver(quoteRequestSchema),
-    shouldUnregister: false,
-    defaultValues: { name: "", organization: "", email: "", phone: "", eventAddress: "", serviceType: "", eventDate: "", startTime: "", endTime: "", endsNextDay: false, estimatedVehicles: 1, estimatedGuests: 1, engagement: "one_time", parkingLocation: "unknown", parkingDescription: "", specialInstructions: "" },
-  });
-  const { register, trigger, formState: { errors, isDirty, isSubmitting }, setError, handleSubmit } = form;
-  const values = useWatch({ control: form.control });
+export function QuoteForm({ services, minimumDate, gateway = unavailableQuoteGateway, contact, navigate = (href) => window.location.replace(href) }: QuoteFormProps) {
+  const [step, setStep] = useState<QuoteStep>("contact"); const [files, setFiles] = useState<File[]>([]); const [status, setStatus] = useState<string>();
+  const headingRef = useRef<HTMLHeadingElement>(null); const navigated = useRef(false);
+  const form = useForm<QuoteRequestInput>({ resolver: zodResolver(createQuoteRequestSchema(minimumDate)), shouldUnregister: false, defaultValues: { submissionToken: token(), name: "", organization: "", email: "", phone: "", eventAddress: "", serviceId: "", eventDate: "", startTime: "", endTime: "", endsNextDay: false, estimatedVehicles: 1, estimatedGuests: 1, engagement: "one_time", parkingLocation: "unknown", parkingDescription: "", specialInstructions: "" } });
+  const { register, trigger, formState: { errors, isDirty, isSubmitting }, setError, handleSubmit, setFocus } = form;
+  const values = useWatch({ control: form.control }); const currentIndex = quoteSteps.indexOf(step);
   const guard = useUnsavedGuard(isDirty, (href) => window.location.assign(href));
-  const currentIndex = quoteSteps.indexOf(step);
-  useEffect(() => { headingRef.current?.focus(); }, [step]);
-  const currentErrors = useMemo(() => fields[step].flatMap((name) => errors[name]?.message ? [{ id: `quote-${name}`, message: errors[name].message }] : []), [errors, step]);
-  const move = async (next: QuoteStep) => {
-    setStatus(undefined);
-    if (quoteSteps.indexOf(next) <= currentIndex) { setStep(next); return; }
-    if (await trigger(fields[step])) setStep(next);
-  };
-  const submit = handleSubmit(async (submitted) => {
-    setStatus(undefined);
-    const result = await gateway.submit(normalizeQuoteRequest(submitted), files);
-    if (result.status === "success") { window.location.replace(`/request-a-quote/thank-you?reference=${encodeURIComponent(result.reference)}`); return; }
-    if (result.status === "validation_error") {
-      Object.entries(result.fieldErrors).forEach(([name, message]) => { if (message) setError(name as keyof QuoteRequestInput, { message }); });
-      const invalid = Object.keys(result.fieldErrors)[0] as keyof QuoteRequestInput | undefined;
-      const invalidStep = quoteSteps.find((candidate) => invalid && fields[candidate].includes(invalid));
-      if (invalidStep) setStep(invalidStep);
-    }
-    setStatus(result.message);
-  });
-  const field = (name: keyof QuoteRequestInput) => ({ id: `quote-${name}`, "aria-invalid": errors[name] ? true : undefined, "aria-describedby": `quote-${name}-error` });
-  return <section className="quote-experience site-shell reading-shell">
-    <div className="quote-experience__ticket"><p className="eyebrow">Arrival plan / request</p><QuoteStepper step={step} onStep={move} /></div>
-    <form noValidate onSubmit={submit} className="quote-form">
-      <FormErrorSummary errors={currentErrors} />
-      <header className="quote-form__header"><p className="eyebrow">Step {currentIndex + 1} of 4</p><h1 ref={headingRef} tabIndex={-1}>{quoteStepLabel(step)}</h1><p>{step === "review" ? "Check the details before submitting your request." : "Fields marked with an asterisk are required."}</p></header>
-      {step === "contact" ? <div className="quote-form__grid">
-        <FormField {...field("name")} label="Name" required error={inputError(errors.name)}><input {...field("name")} {...register("name")} autoComplete="name" /></FormField>
-        <FormField {...field("organization")} label="Organization" error={inputError(errors.organization)}><input {...field("organization")} {...register("organization")} autoComplete="organization" /></FormField>
-        <FormField {...field("email")} label="Email" required error={inputError(errors.email)}><input {...field("email")} {...register("email")} type="email" autoComplete="email" /></FormField>
-        <FormField {...field("phone")} label="Phone" required error={inputError(errors.phone)}><input {...field("phone")} {...register("phone")} type="tel" autoComplete="tel" /></FormField>
-        <FormField {...field("eventAddress")} label="Event or business address" required error={inputError(errors.eventAddress)}><input {...field("eventAddress")} {...register("eventAddress")} autoComplete="street-address" /></FormField>
-        <FormField {...field("serviceType")} label="Service type" required error={inputError(errors.serviceType)}><select {...field("serviceType")} {...register("serviceType")}><option value="">Select a service</option>{services.map((service) => <option key={service.slug} value={service.slug}>{service.name}</option>)}</select></FormField>
-      </div> : null}
-      {step === "schedule" ? <div className="quote-form__grid">
-        <FormField {...field("eventDate")} label="Event date" required error={inputError(errors.eventDate)}><input {...field("eventDate")} {...register("eventDate")} type="date" /></FormField>
-        <FormField {...field("startTime")} label="Start time" required error={inputError(errors.startTime)}><input {...field("startTime")} {...register("startTime")} type="time" /></FormField>
-        <FormField {...field("endTime")} label="End time" required error={inputError(errors.endTime)}><input {...field("endTime")} {...register("endTime")} type="time" /></FormField>
-        <label className="checkbox-field"><input {...register("endsNextDay")} type="checkbox" /> End time is the next day</label>
-        <FormField {...field("estimatedVehicles")} label="Estimated vehicles" required error={inputError(errors.estimatedVehicles)}><input {...field("estimatedVehicles")} {...register("estimatedVehicles", { valueAsNumber: true })} type="number" min="1" /></FormField>
-        <FormField {...field("estimatedGuests")} label="Estimated guests" required error={inputError(errors.estimatedGuests)}><input {...field("estimatedGuests")} {...register("estimatedGuests", { valueAsNumber: true })} type="number" min="1" /></FormField>
-        <fieldset className="quote-form__fieldset"><legend>Engagement</legend><label><input {...register("engagement")} type="radio" value="one_time" /> One-time event</label><label><input {...register("engagement")} type="radio" value="recurring" /> Recurring service</label></fieldset>
-      </div> : null}
-      {step === "parking" ? <div className="quote-form__grid">
-        <FormField {...field("parkingLocation")} label="Parking location" required error={inputError(errors.parkingLocation)}><select {...field("parkingLocation")} {...register("parkingLocation")}><option value="onsite">Onsite</option><option value="offsite">Offsite</option><option value="unknown">Not sure yet</option></select></FormField>
-        <FormField {...field("parkingDescription")} label="Vehicle parking description" help="Share any curb, lot, garage, or access details." error={inputError(errors.parkingDescription)}><textarea className="resize-none" {...field("parkingDescription")} {...register("parkingDescription")} rows={4} /></FormField>
-        <FileUpload value={files} onChange={setFiles} disabled={isSubmitting} />
-        <FormField {...field("specialInstructions")} label="Special instructions" error={inputError(errors.specialInstructions)}><textarea className="resize-none" {...field("specialInstructions")} {...register("specialInstructions")} rows={5} /></FormField>
-      </div> : null}
-      {step === "review" ? <div className="quote-review"><dl><div><dt>Contact</dt><dd>{values.name} · {values.email} · {values.phone}</dd><button type="button" onClick={() => setStep("contact")}>Edit contact</button></div><div><dt>Schedule</dt><dd>{values.eventDate} · {values.startTime}–{values.endTime}</dd><button type="button" onClick={() => setStep("schedule")}>Edit schedule</button></div><div><dt>Parking</dt><dd>{values.parkingLocation}{files.length ? ` · ${files.length} file${files.length === 1 ? "" : "s"}` : ""}</dd><button type="button" onClick={() => setStep("parking")}>Edit parking</button></div></dl><p className="quote-review__notice">Submitting is not connected on this preview. Your details will remain in this form unless a live gateway is supplied.</p></div> : null}
-      {status ? <InlineStatus tone="error">{status}{contact ? <> For urgent requests, call <a href={`tel:${contact.phone}`}>{contact.phoneDisplay}</a> or email <a href={`mailto:${contact.email}`}>{contact.email}</a>.</> : null}</InlineStatus> : null}
-      <div className="quote-form__actions">{currentIndex > 0 ? <button type="button" className="button button--outline button--neutral" onClick={() => setStep(quoteSteps[currentIndex - 1])}>Back</button> : null}{step === "review" ? <button className="button button--solid button--brand" type="submit" disabled={isSubmitting} aria-busy={isSubmitting || undefined}>Submit quote request</button> : <button className="button button--solid button--brand" type="button" onClick={() => move(quoteSteps[currentIndex + 1])}>Continue</button>}</div>
-    </form>
-    <Dialog open={guard.guardOpen} title="Discard your quote request?" onClose={guard.stay}><p>You have unsaved changes. Discard them?</p><div className="dialog__actions"><button type="button" className="button button--outline button--neutral" data-dialog-initial-focus onClick={guard.stay}>Keep editing</button><button type="button" className="button button--solid button--danger" onClick={guard.discard}>Discard and leave</button></div></Dialog>
-  </section>;
+  useEffect(() => { if (navigated.current) headingRef.current?.focus(); }, [step]);
+  const goToError = useCallback((field?: keyof QuoteRequestInput) => { const target = quoteSteps.find((candidate) => field && fields[candidate].includes(field)) ?? "contact"; navigated.current = true; setStep(target); if (field) setTimeout(() => setFocus(field), 0); }, [setFocus]);
+  const currentErrors = useMemo(() => fields[step].flatMap((name) => errors[name]?.message ? [{ id: `quote-${name}`, message: errors[name]?.message ?? "" }] : []), [errors, step]);
+  const move = async (next: QuoteStep) => { setStatus(undefined); if (quoteSteps.indexOf(next) <= currentIndex) { navigated.current = true; setStep(next); return; } if (await trigger(fields[step])) { navigated.current = true; setStep(next); } else goToError(fields[step].find((name) => errors[name]) ?? fields[step][0]); };
+  const succeed = useCallback((reference: string) => { guard.disarm(); sessionStorage.setItem(`quote-success:${reference}`, "1"); navigate(`/request-a-quote/thank-you?reference=${encodeURIComponent(reference)}`); }, [guard, navigate]);
+  const onValid = useCallback(async (submitted: QuoteRequestInput) => { setStatus(undefined); try { const result = await gateway.submit(normalizeQuoteRequest(submitted), files); if (result.status === "success") return succeed(result.reference); if (result.status === "validation_error") { Object.entries(result.fieldErrors).forEach(([name, message]) => { if (message) setError(name as keyof QuoteRequestInput, { message }); }); goToError(Object.keys(result.fieldErrors)[0] as keyof QuoteRequestInput); } setStatus(result.message); } catch { setStatus("Online submission is unavailable right now. Your request has not been sent or stored; review your details and try again later."); } }, [files, gateway, goToError, setError, succeed]);
+  const onInvalid = useCallback((invalid: Partial<Record<keyof QuoteRequestInput, unknown>>) => goToError(Object.keys(invalid)[0] as keyof QuoteRequestInput), [goToError]);
+  const submit = useCallback((event: FormEvent<HTMLFormElement>) => { void handleSubmit(onValid, onInvalid)(event); }, [handleSubmit, onInvalid, onValid]);
+  const field = (name: keyof QuoteRequestInput, help = false) => ({ id: `quote-${name}`, "aria-invalid": errors[name] ? true : undefined, "aria-describedby": `${help ? `quote-${name}-help ` : ""}quote-${name}-error` });
+  const service = services.find((item) => item.id === values.serviceId);
+  return <section className="quote-experience site-shell reading-shell"><div className="quote-experience__ticket"><p className="eyebrow">Arrival plan / request</p><QuoteStepper step={step} onStep={move} /></div><form noValidate onSubmit={submit} className="quote-form"><FormErrorSummary errors={currentErrors} /><header className="quote-form__header"><p className="eyebrow">Step {currentIndex + 1} of 4</p><h2 ref={headingRef} tabIndex={-1}>{quoteStepLabel(step)}</h2><p>{step === "review" ? "Check the details before submitting your request." : "Fields marked with an asterisk are required."}</p></header>
+    {step === "contact" && <div className="quote-form__grid">
+      <FormField id="quote-name" label="Name" required error={errors.name?.message}><input {...field("name")} {...register("name")} required autoComplete="name" /></FormField>
+      <FormField id="quote-organization" label="Organization" error={errors.organization?.message}><input {...field("organization")} {...register("organization")} autoComplete="organization" /></FormField>
+      <FormField id="quote-email" label="Email" required error={errors.email?.message}><input {...field("email")} {...register("email")} required type="email" autoComplete="email" /></FormField>
+      <FormField id="quote-phone" label="Phone" required error={errors.phone?.message}><input {...field("phone")} {...register("phone")} required type="tel" autoComplete="tel" /></FormField>
+      <FormField id="quote-eventAddress" label="Event or business address" required error={errors.eventAddress?.message}><input {...field("eventAddress")} {...register("eventAddress")} required autoComplete="street-address" /></FormField>
+      <FormField id="quote-serviceId" label="Service type" required error={errors.serviceId?.message}><select {...field("serviceId")} {...register("serviceId")} required><option value="">Select a service</option>{services.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></FormField>
+    </div>}
+    {step === "schedule" && <div className="quote-form__grid"><FormField id="quote-eventDate" label="Event date" required error={errors.eventDate?.message}><input {...field("eventDate")} {...register("eventDate")} required min={minimumDate} type="date" /></FormField><FormField id="quote-startTime" label="Start time" required error={errors.startTime?.message}><input {...field("startTime")} {...register("startTime")} required type="time" /></FormField><FormField id="quote-endTime" label="End time" required error={errors.endTime?.message}><input {...field("endTime")} {...register("endTime")} required type="time" /></FormField><label className="checkbox-field"><input {...register("endsNextDay")} type="checkbox" /> End time is the next day</label><FormField id="quote-estimatedVehicles" label="Estimated vehicles" required error={errors.estimatedVehicles?.message}><input {...field("estimatedVehicles")} {...register("estimatedVehicles", { valueAsNumber: true })} required type="number" min="1" max="10000" /></FormField><FormField id="quote-estimatedGuests" label="Estimated guests" required error={errors.estimatedGuests?.message}><input {...field("estimatedGuests")} {...register("estimatedGuests", { valueAsNumber: true })} required type="number" min="1" max="50000" /></FormField><fieldset className="quote-form__fieldset"><legend>Engagement</legend><label><input {...register("engagement")} type="radio" value="one_time" /> One-time event</label><label><input {...register("engagement")} type="radio" value="recurring" /> Recurring service</label></fieldset></div>}
+    {step === "parking" && <div className="quote-form__grid"><FormField id="quote-parkingLocation" label="Parking location" required error={errors.parkingLocation?.message}><select {...field("parkingLocation")} {...register("parkingLocation")} required><option value="onsite">Onsite</option><option value="offsite">Offsite</option><option value="unknown">Not sure yet</option></select></FormField><FormField id="quote-parkingDescription" label="Vehicle parking description" help="Share any curb, lot, garage, or access details." required error={errors.parkingDescription?.message}><textarea className="resize-none" {...field("parkingDescription", true)} {...register("parkingDescription")} required rows={4} /></FormField><FileUpload value={files} onChange={setFiles} disabled={isSubmitting} /><FormField id="quote-specialInstructions" label="Special instructions" error={errors.specialInstructions?.message}><textarea className="resize-none" {...field("specialInstructions")} {...register("specialInstructions")} rows={5} /></FormField></div>}
+    {step === "review" && <div className="quote-review"><dl><div><dt>Name</dt><dd>{values.name}</dd></div>{values.organization ? <div><dt>Organization</dt><dd>{values.organization}</dd></div> : null}<div><dt>Email</dt><dd>{values.email}</dd></div><div><dt>Phone</dt><dd>{values.phone}</dd></div><div><dt>Address</dt><dd>{values.eventAddress}</dd></div><div><dt>Service</dt><dd>{service?.name}</dd></div><div><dt>Schedule</dt><dd>{values.eventDate} · {values.startTime}–{values.endTime}{values.endsNextDay ? " (next day)" : ""}</dd></div><div><dt>Scale</dt><dd>{values.estimatedVehicles} vehicles · {values.estimatedGuests} guests · {values.engagement === "recurring" ? "Recurring" : "One-time"}</dd></div><div><dt>Parking</dt><dd>{values.parkingLocation} · {values.parkingDescription}</dd></div>{values.specialInstructions ? <div><dt>Instructions</dt><dd>{values.specialInstructions}</dd></div> : null}{files.length ? <div><dt>Attachments</dt><dd>{files.map((file) => file.name).join(", ")}</dd></div> : null}</dl><div className="quote-review__edits"><button type="button" onClick={() => move("contact")}>Edit contact</button><button type="button" onClick={() => move("schedule")}>Edit schedule</button><button type="button" onClick={() => move("parking")}>Edit parking</button></div><p className="quote-review__notice">Submitting is not connected on this preview. Your details will remain in this form unless a live gateway is supplied.</p></div>}
+    {status ? <InlineStatus tone="error">{status}{contact ? <> For urgent requests, call <a href={`tel:${contact.phone}`}>{contact.phoneDisplay}</a> or email <a href={`mailto:${contact.email}`}>{contact.email}</a>.</> : null}</InlineStatus> : null}<div className="quote-form__actions">{currentIndex > 0 ? <button type="button" className="button button--outline button--neutral" onClick={() => move(quoteSteps[currentIndex - 1])}>Back</button> : null}{step === "review" ? <button className="button button--solid button--brand" type="submit" disabled={isSubmitting} aria-busy={isSubmitting || undefined}>Submit quote request</button> : <button className="button button--solid button--brand" type="button" onClick={() => move(quoteSteps[currentIndex + 1])}>Continue</button>}</div></form><Dialog open={guard.guardOpen} title="Discard your quote request?" onClose={guard.stay}><p>You have unsaved changes. Discard them?</p><div className="dialog__actions"><button type="button" className="button button--outline button--neutral" data-dialog-initial-focus onClick={guard.stay}>Keep editing</button><button type="button" className="button button--solid button--danger" onClick={guard.discard}>Discard and leave</button></div></Dialog></section>;
 }

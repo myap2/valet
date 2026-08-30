@@ -29,6 +29,7 @@ export interface SiteSettings {
 }
 
 export interface Service {
+  readonly id: string;
   readonly slug: string;
   readonly name: string;
   readonly description: string;

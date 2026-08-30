@@ -57,6 +57,7 @@ const sourceSettingsSchema = sourceRow({
 });
 
 const sourceServiceSchema = sourceRow({
+  id: optionalText,
   slug: optionalText,
   name: optionalText,
   description: optionalText,
@@ -145,6 +146,7 @@ const siteSettingsSchema = z.object({
 });
 
 const serviceSchema = z.object({
+  id: z.string().uuid(),
   slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(100),
   name: requiredText(160),
   description: requiredText(3_000),
@@ -225,6 +227,7 @@ export function normalizeSiteContent(
     .filter((row) => row.is_visible)
     .map((row) =>
       serviceSchema.parse({
+        id: row.id,
         slug: row.slug,
         name: row.name,
         description: row.description,

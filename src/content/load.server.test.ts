@@ -101,6 +101,7 @@ describe("loadSiteContent", () => {
       source({
         services: [
           {
+            id: "11111111-1111-4111-8111-111111111111",
             slug: "weddings",
             name: "Weddings",
             description: "Arrival support for wedding guests.",
@@ -109,6 +110,7 @@ describe("loadSiteContent", () => {
             sort_order: 20,
           },
           {
+            id: "22222222-2222-4222-8222-222222222222",
             slug: "restaurants",
             name: "Restaurants",
             description: "Arrival support for restaurant guests.",
@@ -117,6 +119,7 @@ describe("loadSiteContent", () => {
             sort_order: 10,
           },
           {
+            id: "33333333-3333-4333-8333-333333333333",
             slug: "hidden-service",
             name: "Hidden service",
             description: "This row should not reach visitors.",

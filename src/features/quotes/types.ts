@@ -4,12 +4,13 @@ export type QuoteEngagement = (typeof quoteEngagements)[number];
 export type ParkingLocation = (typeof parkingLocations)[number];
 
 export interface QuoteRequestInput {
+  submissionToken: string;
   name: string;
   organization?: string;
   email: string;
   phone: string;
   eventAddress: string;
-  serviceType: string;
+  serviceId: string;
   eventDate: string;
   startTime: string;
   endTime: string;
@@ -18,7 +19,7 @@ export interface QuoteRequestInput {
   estimatedGuests: number;
   engagement: QuoteEngagement;
   parkingLocation: ParkingLocation;
-  parkingDescription?: string;
+  parkingDescription: string;
   specialInstructions?: string;
 }
 
