@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 const mocked = vi.hoisted(() => ({
   createPublicServerClient: vi.fn(),
@@ -12,7 +12,14 @@ import { loadSiteContent } from "./load.server";
 import { createSupabaseContentSource } from "./source.server";
 
 describe("createSupabaseContentSource", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
   it("requests only verified visible proof and returns it through the public loader", async () => {
+    vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://valet.example");
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://project.supabase.co");
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY", "anon-key");
     const testimonialsVisibleEq = vi.fn();
     const testimonialsVerifiedEq = vi.fn();
     const trustItemsVisibleEq = vi.fn();

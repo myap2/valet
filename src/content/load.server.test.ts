@@ -171,7 +171,7 @@ describe("loadSiteContent", () => {
   });
 
   it("uses centralized defaults when a visible source row is malformed", async () => {
-    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => undefined);
     const content = await loadSiteContent(
       source({
         services: [
@@ -186,21 +186,24 @@ describe("loadSiteContent", () => {
     );
 
     expect(content).toBe(fallbackContent);
+    expect(consoleError).toHaveBeenCalledWith("Public content unavailable", { cause: "ZodError" });
   });
 
   it("returns safe centralized defaults when content transport fails", async () => {
-    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => undefined);
     const unavailable = { load: vi.fn().mockRejectedValue(new Error("offline")) };
 
     await expect(loadSiteContent(unavailable)).resolves.toBe(fallbackContent);
+    expect(consoleError).toHaveBeenCalledWith("Public content unavailable", { cause: "Error" });
   });
 
-  it("works without Supabase environment variables", async () => {
-    vi.spyOn(console, "error").mockImplementation(() => undefined);
-    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "");
-    vi.stubEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY", "");
-    vi.stubEnv("NEXT_PUBLIC_SITE_URL", "");
+  it("returns fallback without logging when public content configuration is absent", async () => {
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", undefined);
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY", undefined);
+    vi.stubEnv("NEXT_PUBLIC_SITE_URL", undefined);
 
     await expect(loadSiteContent()).resolves.toBe(fallbackContent);
+    expect(consoleError).not.toHaveBeenCalled();
   });
 });

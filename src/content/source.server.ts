@@ -2,6 +2,8 @@ import "server-only";
 
 import { unstable_cache } from "next/cache";
 
+import { getOptionalPublicServerEnv } from "../lib/env";
+
 import type { ContentSource } from "./types";
 
 const PUBLIC_CONTENT_REVALIDATE_SECONDS = 300;
@@ -40,6 +42,10 @@ const loadCachedSupabaseContent = unstable_cache(loadSupabaseContent, ["public-s
   revalidate: PUBLIC_CONTENT_REVALIDATE_SECONDS,
 });
 
-export function createSupabaseContentSource(): ContentSource {
+export function createSupabaseContentSource(): ContentSource | undefined {
+  if (!getOptionalPublicServerEnv()) {
+    return undefined;
+  }
+
   return { load: loadCachedSupabaseContent };
 }

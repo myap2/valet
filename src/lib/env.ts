@@ -6,6 +6,8 @@ const publicEnvironmentSchema = z.object({
   NEXT_PUBLIC_SUPABASE_ANON_KEY: z.string().min(1),
 });
 
+const optionalPublicEnvironmentSchema = publicEnvironmentSchema.partial();
+
 const serverEnvironmentSchema = publicEnvironmentSchema.extend({
   SUPABASE_SERVICE_ROLE_KEY: z.string().min(1),
   RESEND_API_KEY: z.string().min(1),
@@ -38,6 +40,16 @@ export function getPublicServerEnv(): PublicServerEnv {
     supabaseUrl: environment.NEXT_PUBLIC_SUPABASE_URL,
     supabaseAnonKey: environment.NEXT_PUBLIC_SUPABASE_ANON_KEY,
   };
+}
+
+export function getOptionalPublicServerEnv(): PublicServerEnv | undefined {
+  const environment = optionalPublicEnvironmentSchema.parse(process.env);
+
+  if (Object.values(environment).every((value) => value === undefined)) {
+    return undefined;
+  }
+
+  return getPublicServerEnv();
 }
 
 export function getServerEnv(): ServerEnv {
