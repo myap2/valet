@@ -1,0 +1,114 @@
+---
+version: alpha
+name: "Valet"
+description: "A claim-ticket-inspired public valet website that makes venue buyers comfortable requesting a quote."
+colors:
+  night-asphalt: "#102224"
+  ticket-stock: "#F4EBD8"
+  dispatch-cobalt: "#2848C8"
+  tail-light-coral: "#E85D45"
+  windshield-mist: "#BCD6D4"
+  headlamp-white: "#FFFCF5"
+typography:
+  display:
+    fontFamily: "Bricolage Grotesque Variable, Arial, sans-serif"
+  body:
+    fontFamily: "Source Sans 3 Variable, Arial, sans-serif"
+  mono:
+    fontFamily: "IBM Plex Mono, monospace"
+rounded:
+  DEFAULT: "0.5rem"
+  control: "0.5rem"
+  ticket: "0.75rem"
+  full: "999px"
+spacing:
+  1: "0.25rem"
+  2: "0.5rem"
+  3: "0.75rem"
+  4: "1rem"
+  5: "1.5rem"
+  6: "2rem"
+  7: "3rem"
+  8: "4.5rem"
+  page-max: "75rem"
+components:
+  button: {}
+  action-link: {}
+---
+
+# Valet Design System
+
+## Overview
+
+### Creative North Star
+
+Guest-arrival operations: numbered claim tickets, curb markings, vehicle glass, and event wayfinding. The interface should feel as ordered and calm as a well-run handoff, not like a generic luxury concierge site.
+
+### Product context and register
+
+- **Audience and primary job:** Venue operators, event planners, and hospitality teams need to decide whether to request a valet quote.
+- **Target market(s) and evidence:** US-focused public marketing and lead form; the launch architecture specifies `en-US`.
+- **Locale(s) and language policy:** `en-US` copy is the initial owned locale. Future locales require reviewed copy and compatible font fallbacks before release.
+- **Usage scene:** Phone-first venue research and desktop planning, often time-sensitive; scanable information and clear calls to action matter more than decorative density.
+- **Register:** Hybrid. Public routes use the brand language; quote and contact flows remain familiar, native-control public forms.
+- **Memorable signature:** An oversized valet claim ticket whose route line later carries the ordered handoff sequence.
+- **Restraint:** The ticket and route line are the only expressive device. Forms, navigation, and service facts stay quiet and direct.
+- **Anti-references:** Avoid black-and-gold luxury clichés, generic hospitality gradients, floating-glass cards, and dashboard-like marketing sections; none communicate an organized curbside handoff.
+- **Token ownership/runtime mapping:** Model A. This file is canonical; `src/styles/tokens.css` is its hand-maintained runtime adapter. Shared components consume semantic variables only. `npx -p @google/design.md designmd lint DESIGN.md` is the structural drift gate.
+
+## Colors
+
+Night Asphalt is the primary ink and dark surface; Ticket Stock is the warm document-like canvas. Dispatch Cobalt is the primary action and route-marker color. Tail-light Coral is reserved for alert, error, and small directional emphasis, never body text. Windshield Mist supports quiet fields and panels; Headlamp White supplies raised surfaces and inverse text. The initial release is a light system; forced-colors remains system-controlled. Focus uses Cobalt with a Ticket Stock offset so it remains visible on both pale and dark surfaces.
+
+## Typography
+
+Bricolage Grotesque is display-only: headlines and limited ticket callouts can feel constructed without compromising scanability. Source Sans 3 carries body copy, navigation, fields, and actions at a readable 16px base. IBM Plex Mono is reserved for labels, reference codes, route metadata, and compact operational details. Use sentence case, not all-caps paragraphs; mono labels may use controlled uppercase and tracking. The packaged font files are loaded locally, with Arial and monospace fallbacks to avoid remote font requests.
+
+## Layout
+
+The public shell centers at 75rem, narrows to 62rem for reading-heavy content, and keeps a 1rem edge gutter on phones, 1.5rem on tablet, and 2rem on desktop. The rhythm is the documented 0.25rem-to-4.5rem scale, with 3rem section spacing on small screens and 4.5rem on large screens. The future desktop hero pairs copy with the claim ticket; mobile stacks copy, primary action, then ticket. Keep document scrolling natural, reserve control geometry during busy states, and leave safe clearance for the later mobile action bar.
+
+## Elevation & Depth
+
+Ticket Stock and Headlamp White establish surfaces through tonal contrast and a fine Night Asphalt border before shadow. Use the soft shadow only for a raised ticket, menu, or floating action; static content stays flat. Do not use blur, glassmorphism, or stacked shadows as hierarchy.
+
+## Shapes
+
+Controls use the 0.5rem control radius; tickets use 0.75rem. Full pills are only for concise status labels, never the default CTA shape. Borders are crisp, thin, and high-contrast enough to evoke printed ticket stock without becoming ornamental.
+
+## Components
+
+### Foundational visual states
+
+All enabled actions show a pointer cursor, Cobalt-based focus ring, hover, and pressed treatment. Disabled and busy actions remain the same size, lose pointer affordance, and cannot activate. Busy state exposes `aria-busy` and a polite status. Reduced motion removes transitions and any later route-line reveal immediately settles to its final state.
+
+### Buttons and actions
+
+Button presentation is two-axis: `solid`, `outline`, or `ghost` emphasis with `brand`, `neutral`, or `danger` intent. Solid Brand is the primary quote action; Danger is isolated to a consequential action and never used as an ordinary primary CTA. ActionLink shares the same axes for semantic navigation. Both consume component variables that derive from the six-color palette.
+
+### Navigation and data display
+
+Navigation is text-led and direct. The future claim ticket makes ordered process metadata readable with the mono role. Public FAQ and service content prioritize full-value access over dense cards; mobile preserves document order and action visibility.
+
+### Forms and overlays
+
+Quote and contact forms own validation and use `noValidate`; native Select/Listbox, Date, and Time pickers are intentionally platform-owned for this public mobile flow. A shared Form owner will hold field labels, errors, and busy submission behavior. Scrollbar styling is global. Future dialogs and toasts must be app-owned, accessible primitives.
+
+### Iconography
+
+Use a restrained outlined icon family only when it adds meaning. Keep action text alongside icons unless an icon is universally understood and has an accessible label.
+
+### Motion
+
+Motion is brief and mechanical: 120ms press/focus feedback and 180ms surface transitions with an ease-out curve. The route line may receive one intentional reveal; no motion is required to understand a state. `prefers-reduced-motion: reduce` disables nonessential transition and animation.
+
+### Content and data visualization
+
+Voice is calm, operational, and specific: “Request a quote,” “Call now,” and explicit recovery instructions instead of promotional filler. Reference codes and service metadata use mono. If charts arrive later, Cobalt, Coral, and Mist need text/table alternatives and must not encode meaning by color alone.
+
+## Do's and Don'ts
+
+- **Do:** Treat the claim ticket as a real handoff artifact with useful labels and ordered information.
+- **Do:** Keep every shared control tied to the runtime token adapter rather than adding screen-local colors.
+- **Don't:** Turn every surface into a card or use gold, black, and luxury-concierge styling.
+- **Don't:** Let a visual busy state change an action's size, semantics, focus visibility, or keyboard behavior.

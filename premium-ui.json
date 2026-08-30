@@ -1,0 +1,22 @@
+{
+  "profile": "hybrid-marketing-public-form",
+  "sourceRoots": ["src"],
+  "locale": "en-US",
+  "canonicalMap": "DESIGN.md",
+  "requiredCapabilities": ["Select/Listbox", "Date", "Form", "Scrollbar"],
+  "ownership": {
+    "Select/Listbox": "native",
+    "Date": "native",
+    "Form": "shared",
+    "Scrollbar": "global"
+  },
+  "requiredCommands": ["lint", "typecheck", "unit", "build"],
+  "commands": {
+    "lint": "npm run lint",
+    "typecheck": "npm run typecheck",
+    "unit": "npm run test:run",
+    "e2e": "npm run test:e2e",
+    "build": "npm run build",
+    "verify": "npm run verify"
+  }
+}

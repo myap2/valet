@@ -1,0 +1,170 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--color-ticket);
+  color: var(--color-night);
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  scrollbar-width: thin;
+}
+
+html::-webkit-scrollbar {
+  width: 0.75rem;
+  height: 0.75rem;
+}
+
+html::-webkit-scrollbar-track {
+  background: var(--scrollbar-track);
+}
+
+html::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border: 0.1875rem solid var(--scrollbar-track);
+  border-radius: var(--radius-full);
+}
+
+html::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-thumb-hover);
+}
+
+html::-webkit-scrollbar-thumb:active {
+  background: var(--scrollbar-thumb-active);
+}
+
+body {
+  min-width: 20rem;
+  margin: 0;
+  background: var(--color-ticket);
+  color: var(--color-night);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.5;
+  text-rendering: optimizeLegibility;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+a {
+  color: inherit;
+}
+
+button:not(:disabled),
+a[href] {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 0.1875rem solid var(--focus-ring);
+  outline-offset: 0.1875rem;
+  box-shadow: var(--shadow-focus);
+}
+
+.site-shell {
+  width: min(calc(100% - 2rem), var(--shell-max));
+  margin-inline: auto;
+}
+
+.reading-shell {
+  width: min(100%, var(--shell-reading));
+}
+
+.skip-link {
+  position: fixed;
+  z-index: 10;
+  top: var(--space-2);
+  left: var(--space-2);
+  transform: translateY(-200%);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-control);
+  background: var(--color-headlamp);
+  color: var(--color-night);
+  font-family: var(--font-mono);
+  text-decoration: none;
+  transition: transform var(--motion-fast) var(--motion-ease);
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.button {
+  --button-background: transparent;
+  --button-foreground: var(--color-night);
+  --button-border: currentcolor;
+
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: 0.625rem var(--space-4);
+  border: 0.125rem solid var(--button-border);
+  border-radius: var(--radius-control);
+  background: var(--button-background);
+  color: var(--button-foreground);
+  font-weight: 650;
+  line-height: 1.25;
+  text-align: center;
+  text-decoration: none;
+  transition: background-color var(--motion-fast) var(--motion-ease), color var(--motion-fast) var(--motion-ease), border-color var(--motion-fast) var(--motion-ease), transform var(--motion-fast) var(--motion-ease);
+}
+
+.button--solid.button--brand { --button-background: var(--color-dispatch); --button-foreground: var(--color-headlamp); --button-border: var(--color-dispatch); }
+.button--solid.button--neutral { --button-background: var(--color-night); --button-foreground: var(--color-headlamp); --button-border: var(--color-night); }
+.button--solid.button--danger { --button-background: var(--color-tail); --button-foreground: var(--color-night); --button-border: var(--color-tail); }
+.button--outline.button--brand, .button--ghost.button--brand { --button-foreground: var(--color-dispatch); --button-border: var(--color-dispatch); }
+.button--outline.button--neutral, .button--ghost.button--neutral { --button-foreground: var(--color-night); --button-border: var(--color-night); }
+.button--outline.button--danger, .button--ghost.button--danger { --button-foreground: var(--color-tail); --button-border: var(--color-tail); }
+.button--ghost { border-color: transparent; }
+
+.button:hover:not(:disabled) { background: var(--color-mist); }
+.button--solid.button--brand:hover:not(:disabled) { background: var(--color-night); border-color: var(--color-night); }
+.button--solid.button--neutral:hover:not(:disabled) { background: var(--color-dispatch); border-color: var(--color-dispatch); }
+.button--solid.button--danger:hover:not(:disabled) { background: var(--color-night); border-color: var(--color-night); color: var(--color-headlamp); }
+.button:active:not(:disabled) { transform: translateY(0.0625rem); }
+.button:disabled { cursor: not-allowed; opacity: 0.56; }
+
+@media (min-width: 48rem) {
+  .site-shell { width: min(calc(100% - 3rem), var(--shell-max)); }
+}
+
+@media (min-width: 75rem) {
+  .site-shell { width: min(calc(100% - 4rem), var(--shell-max)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media (forced-colors: active) {
+  html {
+    scrollbar-color: auto;
+  }
+}
