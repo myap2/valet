@@ -1,0 +1,24 @@
+import { render, screen } from "@testing-library/react";
+import { ProofSection } from "./ProofSection";
+
+it("renders no claim when proof is hidden", () => {
+  const { container } = render(<ProofSection proof={{ status: "hidden" }} />);
+
+  expect(container).toBeEmptyDOMElement();
+});
+
+it("renders only published proof records", () => {
+  render(
+    <ProofSection
+      proof={{
+        status: "published",
+        testimonials: [{ quote: "The handoff was clear.", customerName: "A venue team", sortOrder: 10 }],
+        trustItems: [{ kind: "procedure", title: "Key handling", description: "Keys are tracked during handoff.", sortOrder: 10 }],
+      }}
+    />,
+  );
+
+  expect(screen.getByRole("heading", { name: /published details/i })).toBeInTheDocument();
+  expect(screen.getByText(/the handoff was clear/i)).toBeInTheDocument();
+  expect(screen.getByText(/key handling/i)).toBeInTheDocument();
+});

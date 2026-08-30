@@ -1,0 +1,26 @@
+import type { Metadata } from "next";
+import { CallToAction } from "../../../components/marketing/CallToAction";
+import { SectionHeading } from "../../../components/marketing/SectionHeading";
+import { ServiceCard } from "../../../components/marketing/ServiceCard";
+import { loadSiteContent } from "../../../content/load.server";
+
+export const metadata: Metadata = { title: "Services" };
+
+export default async function ServicesPage() {
+  const content = await loadSiteContent();
+  return (
+    <>
+      <section className="page-intro site-shell">
+        <SectionHeading as="h1" eyebrow="Service types" title="Arrival support for the way your venue operates">
+          <p>{content.settings.servicesIntro}</p>
+        </SectionHeading>
+      </section>
+      <section className="content-section site-shell" aria-label="Valet services">
+        <div className="service-grid service-grid--all">
+          {content.services.map((service) => <ServiceCard key={service.slug} service={service} />)}
+        </div>
+      </section>
+      <div className="site-shell"><CallToAction settings={content.settings} title="Share the details that shape the handoff" /></div>
+    </>
+  );
+}
