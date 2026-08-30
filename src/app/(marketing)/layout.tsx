@@ -11,7 +11,7 @@ export default async function MarketingLayout({ children }: Readonly<{ children:
   return (
     <div className="marketing-page">
       <SiteHeader settings={content.settings} />
-      {children}
+      <main id="main-content">{children}</main>
       <SiteFooter settings={content.settings} />
       <MobileActions settings={content.settings} />
     </div>

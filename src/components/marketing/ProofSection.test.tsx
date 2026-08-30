@@ -22,3 +22,13 @@ it("renders only published proof records", () => {
   expect(screen.getByText(/the handoff was clear/i)).toBeInTheDocument();
   expect(screen.getByText(/key handling/i)).toBeInTheDocument();
 });
+
+it("does not render an empty trust list for published proof with testimonials only", () => {
+  render(
+    <ProofSection
+      proof={{ status: "published", testimonials: [{ quote: "The handoff was clear.", customerName: "A venue team", sortOrder: 10 }], trustItems: [] }}
+    />,
+  );
+
+  expect(screen.queryByRole("list")).not.toBeInTheDocument();
+});

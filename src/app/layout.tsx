@@ -19,7 +19,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
     <html lang="en-US">
       <body>
         <a className="skip-link" href="#main-content">Skip to content</a>
-        <main id="main-content">{children}</main>
+        {children}
       </body>
     </html>
   );

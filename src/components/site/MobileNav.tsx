@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 import type { SiteSettings } from "../../content/types";
 
 const links = [
@@ -18,23 +18,16 @@ export function MobileNav({ settings }: { readonly settings: SiteSettings }) {
   const pathname = usePathname();
   const toggleRef = useRef<HTMLButtonElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [isDesktop, setIsDesktop] = useState(false);
 
-  useEffect(() => {
-    const mediaQuery = window.matchMedia?.("(min-width: 48rem)");
-    if (!mediaQuery) return;
-
-    const update = () => setIsDesktop(mediaQuery.matches);
-    update();
-    mediaQuery.addEventListener("change", update);
-    return () => mediaQuery.removeEventListener("change", update);
-  }, []);
+  function closeMenu(restoreFocus = false) {
+    setMenuOpen(false);
+    if (restoreFocus) toggleRef.current?.focus();
+  }
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape" && menuOpen) {
-        setMenuOpen(false);
-        requestAnimationFrame(() => toggleRef.current?.focus());
+        closeMenu(true);
       }
     }
 
@@ -42,30 +35,44 @@ export function MobileNav({ settings }: { readonly settings: SiteSettings }) {
     return () => document.removeEventListener("keydown", onKeyDown);
   }, [menuOpen]);
 
-  const showMenu = menuOpen || isDesktop;
+  function handleMobileRouteClick(event: MouseEvent<HTMLAnchorElement>, href: string) {
+    if (pathname === href) event.preventDefault();
+    closeMenu(true);
+  }
 
   return (
     <div className="site-nav">
       <Link className="site-wordmark" href="/" aria-label={`${settings.shortName} home`}>
         <span className="site-wordmark__mark" aria-hidden="true">V</span>
-        <span>{settings.shortName}</span>
+        <span className="site-wordmark__name">{settings.shortName}</span>
       </Link>
       <button
         ref={toggleRef}
         className="site-nav__toggle"
         type="button"
-        aria-controls="site-navigation"
+        aria-controls="mobile-navigation"
         aria-expanded={menuOpen}
         aria-label={menuOpen ? "Close navigation" : "Open navigation"}
         onClick={() => setMenuOpen((open) => !open)}
       >
         <span aria-hidden="true">{menuOpen ? "Close" : "Menu"}</span>
       </button>
-      <nav id="site-navigation" className="site-nav__menu" aria-label="Primary navigation" hidden={!showMenu}>
+      <nav className="site-nav__desktop" aria-label="Desktop navigation">
         <ul>
           {links.map((link) => (
             <li key={link.href}>
-              <Link href={link.href} aria-current={pathname === link.href ? "page" : undefined} onClick={() => setMenuOpen(false)}>
+              <Link href={link.href} aria-current={pathname === link.href ? "page" : undefined}>
+                {link.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <nav id="mobile-navigation" className="site-nav__menu" aria-label="Mobile navigation" hidden={!menuOpen}>
+        <ul>
+          {links.map((link) => (
+            <li key={link.href}>
+              <Link href={link.href} aria-current={pathname === link.href ? "page" : undefined} onClick={(event) => handleMobileRouteClick(event, link.href)}>
                 {link.label}
               </Link>
             </li>

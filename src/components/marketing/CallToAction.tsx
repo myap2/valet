@@ -22,8 +22,8 @@ export function CallToAction({ settings, title, children }: { readonly settings:
           </>
         ) : (
           <>
-            <span className="button button--outline button--neutral" aria-disabled="true">Call</span>
-            <span className="button button--outline button--neutral" aria-disabled="true">Email</span>
+            <span className="unavailable-action" aria-disabled="true">Call</span>
+            <span className="unavailable-action" aria-disabled="true">Email</span>
             <p className="setup-guidance" role="status">Contact setup is needed before Call or Email links can be published.</p>
           </>
         )}

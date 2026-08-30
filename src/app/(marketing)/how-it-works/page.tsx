@@ -16,7 +16,7 @@ export default async function HowItWorksPage() {
           <p>{content.settings.processIntro}</p>
         </SectionHeading>
       </section>
-      <section className="content-section site-shell"><ArrivalPath steps={content.processSteps} /></section>
+      {content.processSteps.length > 0 ? <section className="content-section site-shell"><ArrivalPath steps={content.processSteps} headingLevel={2} /></section> : null}
       <section className="content-section site-shell procedure-section">
         <SectionHeading eyebrow="Key handling" title="Confirm the handoff details before service">
           <p>Use the quote request to describe the parking arrangement, retrieval flow, and contacts available at the location. The service plan can then reflect the details you provide.</p>
@@ -25,10 +25,10 @@ export default async function HowItWorksPage() {
           <p>If an incident occurs, document the known condition and contact details promptly. The company can review the report and determine the next conversation with the venue.</p>
         </SectionHeading>
       </section>
-      <section id="faq" className="content-section site-shell" aria-labelledby="faq-heading">
+      {content.faqs.length > 0 ? <section id="faq" className="content-section site-shell" aria-labelledby="faq-heading">
         <SectionHeading id="faq-heading" eyebrow="Questions" title="Common questions" />
         <FaqList faqs={content.faqs} />
-      </section>
+      </section> : null}
       <div className="site-shell"><CallToAction settings={content.settings} title="Start with the arrival details" /></div>
     </>
   );

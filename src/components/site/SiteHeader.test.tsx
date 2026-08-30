@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { vi } from "vitest";
 
@@ -9,15 +9,17 @@ vi.mock("next/navigation", () => ({ usePathname }));
 import { SiteHeader } from "./SiteHeader";
 import { MobileNav } from "./MobileNav";
 import { CallToAction } from "../marketing/CallToAction";
+import { MobileActions } from "./MobileActions";
 import { fallbackContent } from "../../content/defaults";
 
 it("provides every required navigation destination", async () => {
   const user = userEvent.setup();
   render(<SiteHeader settings={fallbackContent.settings} />);
   await user.click(screen.getByRole("button", { name: /open navigation/i }));
+  const mobileNav = screen.getByRole("navigation", { name: /mobile navigation/i });
 
   for (const name of ["Home", "Services", "How it works", "About", "Request a quote", "Contact"]) {
-    expect(screen.getByRole("link", { name: new RegExp(`^${name}$`, "i") })).toBeInTheDocument();
+    expect(within(mobileNav).getByRole("link", { name: new RegExp(`^${name}$`, "i") })).toBeInTheDocument();
   }
 });
 
@@ -25,9 +27,18 @@ it("marks the active route as the current page", async () => {
   const user = userEvent.setup();
   render(<MobileNav settings={fallbackContent.settings} />);
   await user.click(screen.getByRole("button", { name: /open navigation/i }));
+  const mobileNav = screen.getByRole("navigation", { name: /mobile navigation/i });
 
-  expect(screen.getByRole("link", { name: /^services$/i })).toHaveAttribute("aria-current", "page");
-  expect(screen.getByRole("link", { name: /^about$/i })).not.toHaveAttribute("aria-current");
+  expect(within(mobileNav).getByRole("link", { name: /^services$/i })).toHaveAttribute("aria-current", "page");
+  expect(within(mobileNav).getByRole("link", { name: /^about$/i })).not.toHaveAttribute("aria-current");
+});
+
+it("renders desktop navigation in the initial markup without requiring matchMedia", () => {
+  render(<MobileNav settings={fallbackContent.settings} />);
+
+  const desktopNav = screen.getByRole("navigation", { name: /desktop navigation/i });
+  expect(desktopNav).not.toHaveAttribute("hidden");
+  expect(within(desktopNav).getByRole("link", { name: /^services$/i })).toHaveAttribute("aria-current", "page");
 });
 
 it("opens the mobile menu and returns focus to its toggle after Escape", async () => {
@@ -37,9 +48,21 @@ it("opens the mobile menu and returns focus to its toggle after Escape", async (
   const toggle = screen.getByRole("button", { name: /open navigation/i });
   await user.click(toggle);
   expect(toggle).toHaveAttribute("aria-expanded", "true");
-  expect(screen.getByRole("link", { name: /^about$/i })).toBeVisible();
+  expect(within(screen.getByRole("navigation", { name: /mobile navigation/i })).getByRole("link", { name: /^about$/i })).toBeVisible();
 
   await user.keyboard("{Escape}");
+  expect(toggle).toHaveAttribute("aria-expanded", "false");
+  expect(toggle).toHaveFocus();
+});
+
+it("restores focus to the toggle when the current mobile route is activated", async () => {
+  const user = userEvent.setup();
+  render(<MobileNav settings={fallbackContent.settings} />);
+
+  const toggle = screen.getByRole("button", { name: /open navigation/i });
+  await user.click(toggle);
+  await user.click(within(screen.getByRole("navigation", { name: /mobile navigation/i })).getByRole("link", { name: /^services$/i }));
+
   expect(toggle).toHaveAttribute("aria-expanded", "false");
   expect(toggle).toHaveFocus();
 });
@@ -61,4 +84,19 @@ it("creates live Call and Email links only for published contact settings", () =
   expect(screen.getByText(/contact setup is needed/i)).toBeInTheDocument();
   expect(screen.getByText(/^call$/i)).not.toHaveAttribute("href");
   expect(screen.getByText(/^email$/i)).not.toHaveAttribute("href");
+});
+
+it("keeps a long short name accessible without changing the visible toggle target", () => {
+  const longName = "Northwest Regional Guest Arrival Operations and Parking Coordination";
+  render(<MobileNav settings={{ ...fallbackContent.settings, shortName: longName }} />);
+
+  expect(screen.getByRole("link", { name: `${longName} home` })).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: /open navigation/i })).toBeInTheDocument();
+});
+
+it("labels unavailable mobile call action with setup guidance instead of a false link", () => {
+  render(<MobileActions settings={fallbackContent.settings} />);
+
+  expect(screen.getByText(/^call$/i)).not.toHaveAttribute("href");
+  expect(screen.getByText(/contact setup is needed/i)).toBeInTheDocument();
 });

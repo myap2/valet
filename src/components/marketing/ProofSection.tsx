@@ -13,9 +13,7 @@ export function ProofSection({ proof }: { readonly proof: SiteProof }) {
           <figcaption>{testimonial.customerName}{testimonial.customerContext ? ` — ${testimonial.customerContext}` : ""}</figcaption>
         </figure>
       ))}
-      <ul>
-        {proof.trustItems.map((item) => <li key={`${item.kind}-${item.sortOrder}`}><strong>{item.title}</strong><span>{item.description}</span></li>)}
-      </ul>
+      {proof.trustItems.length > 0 ? <ul>{proof.trustItems.map((item) => <li key={`${item.kind}-${item.sortOrder}`}><strong>{item.title}</strong><span>{item.description}</span></li>)}</ul> : null}
     </section>
   );
 }

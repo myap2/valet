@@ -15,11 +15,11 @@ export default async function ServicesPage() {
           <p>{content.settings.servicesIntro}</p>
         </SectionHeading>
       </section>
-      <section className="content-section site-shell" aria-label="Valet services">
+      {content.services.length > 0 ? <section className="content-section site-shell" aria-label="Valet services">
         <div className="service-grid service-grid--all">
-          {content.services.map((service) => <ServiceCard key={service.slug} service={service} />)}
+          {content.services.map((service) => <ServiceCard key={service.slug} service={service} headingLevel={2} />)}
         </div>
-      </section>
+      </section> : null}
       <div className="site-shell"><CallToAction settings={content.settings} title="Share the details that shape the handoff" /></div>
     </>
   );
