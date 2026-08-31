@@ -14,6 +14,7 @@ export function ServiceCard({ service, headingLevel = 3 }: { readonly service: S
   return (
     <article className="service-card">
       {imagePath ? <Image src={imagePath} alt="" width={720} height={480} /> : null}
+      <span className="service-card__cue" aria-hidden="true"><svg viewBox="0 0 48 32" focusable="false"><path d="M4 23v-5l4-8h22l7 8v5m-29 0h28m-26 0v4m22-4v4M11 15h16m-14 8a3 3 0 1 0 0 .01M31 23a3 3 0 1 0 0 .01M40 5a3 3 0 1 0 0 .01m-2 2-5 5m3-1 3 3" /></svg></span>
       <Heading>{service.name}</Heading>
       <p>{service.description}</p>
     </article>

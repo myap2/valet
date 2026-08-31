@@ -46,7 +46,7 @@ it("makes professional valet parking unmistakable in the first viewport and clai
   expect(screen.getByRole("heading", { name: /how valet parking works/i })).toBeInTheDocument();
 
   const ticket = screen.getByRole("article", { name: /valet claim ticket/i });
-  expect(ticket).toHaveTextContent(/vehicle drop-off/i);
+  expect(ticket).toHaveTextContent(/car drop-off/i);
   expect(ticket).toHaveTextContent(/key handoff/i);
   expect(ticket).toHaveTextContent(/vehicle return/i);
 });
@@ -116,7 +116,7 @@ it("does not reserve a homepage proof wrapper for an empty published payload", a
 });
 
 it("omits ticket route metadata when there are no process steps", () => {
-  render(<ArrivalTicket settings={fallbackContent.settings} steps={[]} />);
+  render(<ArrivalTicket settings={fallbackContent.settings} />);
 
   expect(screen.queryByText(/^route$/i)).not.toBeInTheDocument();
 });

@@ -34,7 +34,7 @@ export default async function HomePage() {
             {contact ? <a className="button button--outline button--neutral" href={`tel:${contact.phone}`}>Call now</a> : <span className="setup-guidance">Call setup is needed before this action can be published.</span>}
           </div>
         </div>
-        <ArrivalTicket settings={settings} steps={content.processSteps} />
+        <ArrivalTicket settings={settings} />
       </section>
 
       {servicePreview.length > 0 ? <section className="content-section site-shell" aria-labelledby="service-preview-heading">

@@ -1,24 +1,22 @@
-import type { ProcessStep, SiteSettings } from "../../content/types";
+import Image from "next/image";
+import type { SiteSettings } from "../../content/types";
 
-export function ArrivalTicket({ settings, steps }: { readonly settings: SiteSettings; readonly steps: readonly ProcessStep[] }) {
-  const first = steps.at(0)?.title;
-  const last = steps.at(-1)?.title;
-
+export function ArrivalTicket({ settings }: { readonly settings: SiteSettings }) {
   return (
     <article className="arrival-ticket" aria-label="Valet claim ticket">
       <div className="arrival-ticket__topline">
         <span>Valet claim</span>
         <strong>001</strong>
       </div>
+      <figure className="arrival-ticket__photo">
+        <Image src="/images/valet-handoff.png" alt="A valet attendant exchanging car keys and a claim ticket beside a sedan." width={1536} height={1024} priority sizes="(min-width: 48rem) 50vw, calc(100vw - 2rem)" />
+        <figcaption>Car drop-off <span aria-hidden="true">→</span> key handoff <span aria-hidden="true">→</span> vehicle return</figcaption>
+      </figure>
       <div className="arrival-ticket__body">
         <p className="eyebrow">Valet parking</p>
-        <h2>Vehicle drop-off, key handoff, and vehicle return.</h2>
+        <h2>Car valet, from curb to return.</h2>
         <dl>
           <div><dt>Service area</dt><dd>{settings.primaryServiceAreaSummary}</dd></div>
-          <div><dt>Vehicle drop-off</dt><dd>Guest vehicles arrive at the event or venue.</dd></div>
-          <div><dt>Key handoff</dt><dd>Confirm the handoff details for the location.</dd></div>
-          <div><dt>Vehicle return</dt><dd>Plan a clear return path for departing guests.</dd></div>
-          {first && last ? <div><dt>Route</dt><dd>{first} → {last}</dd></div> : null}
           <div><dt>Next step</dt><dd>Request a valet quote</dd></div>
         </dl>
       </div>
