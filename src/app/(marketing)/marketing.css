@@ -384,7 +384,7 @@
 .contact-page__setup { padding-left: var(--space-3); border-left: 3px solid var(--color-tail); }
 .contact-form-panel { padding: var(--space-5); border: 1px solid var(--color-night); border-radius: var(--radius-ticket); background: var(--color-headlamp); }
 .contact-form { display: grid; min-width: 0; gap: var(--space-4); }
-.contact-form .button { justify-self: start; min-width: 10rem; }
+.contact-form .button { justify-self: start; min-width: min(10rem, 100%); }
 .contact-honeypot { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .contact-confirmation { padding-block: var(--space-8); }
 .contact-confirmation h1 { margin: 0; font-family: var(--font-display); font-size: clamp(2.5rem, 6vw, 4.5rem); line-height: .98; letter-spacing: -.045em; }
