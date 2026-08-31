@@ -10,6 +10,7 @@ describe("site URL helpers", () => {
 
   it("uses only valid HTTP site URLs and gates launch indexing explicitly", () => {
     expect(getSafeSiteUrl("https://valet.example").toString()).toBe("https://valet.example/");
+    expect(getSafeSiteUrl("https://valet.example/a-preview-path?source=test").toString()).toBe("https://valet.example/");
     expect(isLaunchReady("true")).toBe(true);
     expect(isLaunchReady("TRUE")).toBe(false);
   });

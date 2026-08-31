@@ -10,8 +10,9 @@ import { ServiceCard } from "../../components/marketing/ServiceCard";
 import { getPublishedContact } from "../../components/site/contact";
 import { fallbackContent } from "../../content/defaults";
 import { loadSiteContent } from "../../content/load.server";
+import { marketingMetadata } from "../route-metadata";
 
-export const metadata: Metadata = { title: "Professional valet parking for events and venues" };
+export const metadata: Metadata = marketingMetadata("/", "Professional valet parking for events and venues");
 
 export default async function HomePage() {
   const content = await loadSiteContent();

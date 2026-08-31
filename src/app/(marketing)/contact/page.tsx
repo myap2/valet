@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import { ContactForm } from "../../../features/contact/ContactForm";
 import { getPublishedContact } from "../../../components/site/contact";
 import { loadSiteContent } from "../../../content/load.server";
+import { marketingMetadata } from "../../route-metadata";
 
-export const metadata: Metadata = { title: "Contact" };
+export const metadata: Metadata = marketingMetadata("/contact", "Contact");
 
 export default async function ContactPage() {
   const { settings } = await loadSiteContent();

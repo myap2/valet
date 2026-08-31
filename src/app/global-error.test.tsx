@@ -1,0 +1,15 @@
+import { render, screen } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+
+import GlobalError from "./global-error";
+
+describe("GlobalError", () => {
+  it("renders a titled recovery document without exposing the error", () => {
+    const reset = vi.fn();
+    render(<GlobalError error={new Error("private backend detail")} reset={reset} />);
+
+    expect(document.title).toBe("Temporary page issue | Valet parking");
+    expect(screen.getByRole("heading", { name: /could not load this page/i })).toBeVisible();
+    expect(screen.queryByText(/private backend detail/i)).not.toBeInTheDocument();
+  });
+});

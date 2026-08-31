@@ -2,6 +2,18 @@ import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
 const publicRoutes = ["/", "/services", "/how-it-works", "/about", "/request-a-quote", "/contact", "/privacy"];
+const localOrigin = "http://localhost:3000";
+
+function futureEventDate() {
+  const date = new Date();
+  date.setUTCDate(date.getUTCDate() + 90);
+  return date.toISOString().slice(0, 10);
+}
+
+async function expectNoSeriousAxeViolations(page: import("@playwright/test").Page) {
+  const results = await new AxeBuilder({ page }).analyze();
+  expect(results.violations.filter((violation) => violation.impact === "serious" || violation.impact === "critical")).toEqual([]);
+}
 
 async function expectNoHorizontalOverflow(page: import("@playwright/test").Page) {
   const dimensions = await page.evaluate(() => ({
@@ -23,7 +35,7 @@ async function reachQuoteParking(page: import("@playwright/test").Page) {
   await page.getByLabel("Event or business address").fill("100 Main Street");
   await page.getByLabel("Service type").selectOption({ index: 1 });
   await page.getByRole("button", { name: "Continue" }).click();
-  await page.getByLabel("Event date").fill("2030-06-12");
+  await page.getByLabel("Event date").fill(futureEventDate());
   await page.getByLabel("Start time").fill("18:00");
   await page.locator("#quote-endTime").fill("22:00");
   await page.getByLabel("Estimated vehicles").fill("20");
@@ -35,8 +47,7 @@ test("all public routes render without serious accessibility violations", async 
   for (const route of publicRoutes) {
     await page.goto(route);
     await expect(page.getByRole("main")).toBeVisible();
-    const results = await new AxeBuilder({ page }).analyze();
-    expect(results.violations.filter((violation) => violation.impact === "serious" || violation.impact === "critical")).toEqual([]);
+    await expectNoSeriousAxeViolations(page);
   }
 });
 
@@ -76,6 +87,7 @@ test("contact validation and unavailable delivery preserve entered message", asy
   await page.goto("/contact");
   await page.getByRole("button", { name: "Send message" }).click();
   await expect(page.getByLabel("Name")).toBeFocused();
+  await expectNoSeriousAxeViolations(page);
   await page.getByLabel("Name").fill("Jordan Lee");
   await page.getByLabel("Email").fill("jordan@example.com");
   await page.getByLabel("Phone").fill("555-0100");
@@ -103,8 +115,12 @@ test("unsaved contact work opens the app-owned discard dialog", async ({ page })
   await page.getByLabel("Name").fill("Jordan Lee");
   await page.getByRole("link", { name: "Request a quote" }).first().click();
   await expect(page.getByRole("dialog", { name: "Discard your message?" })).toBeVisible();
+  await expectNoSeriousAxeViolations(page);
   await page.getByRole("button", { name: "Keep editing" }).click();
   await expect(page).toHaveURL(/\/contact$/);
+  await page.getByRole("link", { name: "Request a quote" }).first().click();
+  await page.getByRole("button", { name: "Discard and leave" }).click();
+  await expect(page).toHaveURL(/\/request-a-quote$/);
 });
 
 test("quote attachments reject a fourth file before submission", async ({ page }) => {
@@ -118,8 +134,9 @@ test("quote attachments reject a fourth file before submission", async ({ page }
   await expect(page.getByText(/you can attach up to 3 files/i)).toBeVisible();
 });
 
-test("404 stays branded and offers recovery links", async ({ page }) => {
-  await page.goto("/missing-route");
+test("404 returns a real not-found response and offers branded recovery", async ({ page }) => {
+  const response = await page.goto("/missing-route");
+  expect(response?.status()).toBe(404);
   await expect(page.getByRole("heading", { name: /not on the route/i })).toBeVisible();
   await expect(page.getByRole("link", { name: "Home" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Request a valet quote" })).toBeVisible();
@@ -130,4 +147,41 @@ test("robots protects previews and sitemap enumerates public routes", async ({ p
   await expect(page.locator("body")).toContainText("Disallow: /");
   await page.goto("/sitemap.xml");
   for (const route of publicRoutes) await expect(page.locator("body")).toContainText(route === "/" ? "localhost:3000" : route);
+});
+
+test("public metadata uses the current route while preview and status pages remain noindex", async ({ page }) => {
+  await page.goto("/contact");
+  await expect(page).toHaveTitle("Contact | Valet parking");
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", `${localOrigin}/contact`);
+  await expect(page.locator('meta[property="og:url"]')).toHaveAttribute("content", `${localOrigin}/contact`);
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex, nofollow");
+
+  await page.goto("/contact/thank-you");
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex, nofollow");
+});
+
+test("keyboard paths and mobile sticky actions keep the next action usable", async ({ page }) => {
+  await page.goto("/");
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/#main-content$/);
+  await page.getByRole("link", { name: "Services", exact: true }).focus();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/services$/);
+
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.goto("/contact");
+  await page.locator("#contact-message").focus();
+  const geometry = await page.evaluate(() => {
+    const field = document.querySelector("#contact-message");
+    const actions = document.querySelector(".mobile-actions");
+    return {
+      fieldBottom: field?.getBoundingClientRect().bottom,
+      actionsTop: actions?.getBoundingClientRect().top,
+      position: actions && getComputedStyle(actions).position,
+    };
+  });
+  expect(geometry.position).toBe("fixed");
+  expect(geometry.fieldBottom).toBeLessThanOrEqual(geometry.actionsTop ?? 0);
 });

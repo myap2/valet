@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { SectionHeading } from "../../../components/marketing/SectionHeading";
 import { loadSiteContent } from "../../../content/load.server";
+import { marketingMetadata } from "../../route-metadata";
 
-export const metadata: Metadata = { title: "Privacy" };
+export const metadata: Metadata = marketingMetadata("/privacy", "Privacy");
 
 export default async function PrivacyPage() {
   const { settings } = await loadSiteContent();

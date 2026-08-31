@@ -16,6 +16,8 @@ npm run test:e2e
 npm run release:check
 ```
 
+`npm run test:e2e` serves the production build produced by `npm run verify`; run the commands in that order when working locally.
+
 `release:check` is expected to fail in the current preview: placeholder branding remains, launch approval is false, and the quote/contact gateways deliberately do not send or store requests.
 
 ## Public routes
@@ -35,4 +37,4 @@ Without public content settings, the site uses clearly marked placeholder fallba
 
 ## Launch procedure
 
-The Supabase, rate-limit, upload, and Resend backend scaffold is deferred on the local `backend-scaffold-wip` branch. Before a real launch, merge and verify that backend work; publish truthful company content; configure private storage and transactional email; set a valid non-local `NEXT_PUBLIC_SITE_URL`; and set `SITE_LAUNCH_READY=true` only after the complete operational checklist and live smoke tests pass. `npm run release:check` remains the final frontend gate and will not pass until the production quote and contact gateways replace their current unavailable implementations.
+The Supabase, rate-limit, upload, and Resend backend scaffold is deferred on the **local-only** `backend-scaffold-wip` branch; it is not available to a fresh clone. Before a real launch, merge and verify that backend work; publish truthful company content; configure private storage and transactional email; set a valid non-local `NEXT_PUBLIC_SITE_URL`; and set `SITE_LAUNCH_READY=true` only after the complete operational checklist and live smoke tests pass. A launch-enabled production build invokes the same release guard as `npm run release:check` and will fail until the production quote and contact gateways replace their current unavailable implementations.

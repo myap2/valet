@@ -3,8 +3,9 @@ import { CallToAction } from "../../../components/marketing/CallToAction";
 import { ProofSection } from "../../../components/marketing/ProofSection";
 import { SectionHeading } from "../../../components/marketing/SectionHeading";
 import { loadSiteContent } from "../../../content/load.server";
+import { marketingMetadata } from "../../route-metadata";
 
-export const metadata: Metadata = { title: "About" };
+export const metadata: Metadata = marketingMetadata("/about", "About");
 
 export default async function AboutPage() {
   const content = await loadSiteContent();

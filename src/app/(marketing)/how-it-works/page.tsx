@@ -4,8 +4,9 @@ import { CallToAction } from "../../../components/marketing/CallToAction";
 import { FaqList } from "../../../components/marketing/FaqList";
 import { SectionHeading } from "../../../components/marketing/SectionHeading";
 import { loadSiteContent } from "../../../content/load.server";
+import { marketingMetadata } from "../../route-metadata";
 
-export const metadata: Metadata = { title: "How it works" };
+export const metadata: Metadata = marketingMetadata("/how-it-works", "How it works");
 
 export default async function HowItWorksPage() {
   const content = await loadSiteContent();

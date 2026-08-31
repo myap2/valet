@@ -3,8 +3,9 @@ import type { Metadata } from "next";
 import { QuoteForm } from "../../../features/quotes/QuoteForm";
 import { getPublishedContact } from "../../../components/site/contact";
 import { loadSiteContent } from "../../../content/load.server";
+import { marketingMetadata } from "../../route-metadata";
 
-export const metadata: Metadata = { title: "Request a quote" };
+export const metadata: Metadata = marketingMetadata("/request-a-quote", "Request a quote");
 
 function todayInTimezone(timezone: string) {
   const parts = new Intl.DateTimeFormat("en-CA", { timeZone: timezone, year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts();

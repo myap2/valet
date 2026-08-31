@@ -33,6 +33,13 @@ export function getPreviewReleaseConfig(env = process.env) {
   };
 }
 
+export function assertLaunchBuildReadiness(env = process.env) {
+  if (env.SITE_LAUNCH_READY !== "true") return;
+
+  const report = evaluateReleaseReadiness(getPreviewReleaseConfig(env));
+  if (!report.ready) throw new Error(`Production build blocked:\n${report.findings.map((finding) => `- ${finding}`).join("\n")}`);
+}
+
 function run() {
   const report = evaluateReleaseReadiness(getPreviewReleaseConfig());
   if (report.ready) {
