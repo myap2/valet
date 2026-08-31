@@ -15,6 +15,18 @@ async function expectNoSeriousAxeViolations(page: import("@playwright/test").Pag
   expect(results.violations.filter((violation) => violation.impact === "serious" || violation.impact === "critical")).toEqual([]);
 }
 
+async function tabUntilFocused(
+  page: import("@playwright/test").Page,
+  target: import("@playwright/test").Locator,
+  maxTabs = 40,
+) {
+  for (let count = 0; count < maxTabs; count += 1) {
+    await page.keyboard.press("Tab");
+    if (await target.evaluate((element) => document.activeElement === element)) return;
+  }
+  throw new Error(`Keyboard focus did not reach ${await target.evaluate((element) => element.outerHTML)}`);
+}
+
 async function expectNoHorizontalOverflow(page: import("@playwright/test").Page) {
   const dimensions = await page.evaluate(() => ({
     viewport: window.innerWidth,
@@ -97,6 +109,36 @@ test("contact validation and unavailable delivery preserve entered message", asy
   await expect(page.locator("#contact-message")).toHaveValue("Please call about weekly service.");
 });
 
+test("keyboard-only contact journey validates, submits, and retains the unavailable message", async ({ page }) => {
+  await page.goto("/contact");
+  const name = page.locator("#contact-name");
+  const email = page.locator("#contact-email");
+  const phone = page.locator("#contact-phone");
+  const message = page.locator("#contact-message");
+  const submit = page.getByRole("button", { name: "Send message" });
+
+  await tabUntilFocused(page, submit);
+  await page.keyboard.press("Enter");
+  await expect(name).toBeFocused();
+
+  await page.keyboard.type("Jordan Lee");
+  await page.keyboard.press("Tab");
+  await expect(email).toBeFocused();
+  await page.keyboard.type("jordan@example.com");
+  await page.keyboard.press("Tab");
+  await expect(phone).toBeFocused();
+  await page.keyboard.type("555-0100");
+  await page.keyboard.press("Tab");
+  await expect(message).toBeFocused();
+  await page.keyboard.type("Please call about weekly keyboard service.");
+  await page.keyboard.press("Tab");
+  await expect(submit).toBeFocused();
+  await page.keyboard.press("Enter");
+
+  await expect(page.getByText(/online contact submission is not connected/i)).toContainText(/not sent or stored/i);
+  await expect(message).toHaveValue("Please call about weekly keyboard service.");
+});
+
 test("quote validation and unavailable delivery retain quote details", async ({ page }) => {
   await page.goto("/request-a-quote");
   await page.getByRole("button", { name: "Continue" }).click();
@@ -166,13 +208,13 @@ test("keyboard paths and mobile sticky actions keep the next action usable", asy
   await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/#main-content$/);
-  await page.getByRole("link", { name: "Services", exact: true }).focus();
+  await tabUntilFocused(page, page.getByRole("navigation", { name: "Desktop navigation" }).getByRole("link", { name: "Services" }));
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/services$/);
 
   await page.setViewportSize({ width: 320, height: 700 });
   await page.goto("/contact");
-  await page.locator("#contact-message").focus();
+  await tabUntilFocused(page, page.locator("#contact-message"));
   const geometry = await page.evaluate(() => {
     const field = document.querySelector("#contact-message");
     const actions = document.querySelector(".mobile-actions");

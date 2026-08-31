@@ -117,16 +117,6 @@
   gap: var(--space-6);
 }
 
-.eyebrow {
-  margin: 0 0 var(--space-2);
-  color: var(--color-dispatch);
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
 .hero h1,
 .section-heading h1,
 .section-heading h2,
@@ -392,6 +382,10 @@
 .quote-review dd { overflow-wrap: anywhere; }
 
 @keyframes route-reveal { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+@media (max-width: 47.99rem) {
+  .marketing-page :is(input, select, textarea, button, a[href]) { scroll-margin-block-end: 6.5rem; }
+}
 
 @media (max-height: 30rem) and (max-width: 47.99rem) {
   .mobile-actions { display: none; }

@@ -5,6 +5,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import "../styles/tokens.css";
 import "./globals.css";
+import { PUBLIC_SITE_DESCRIPTION } from "./route-metadata";
 import { getSafeSiteUrl, isLaunchReady } from "./site-url";
 
 const siteUrl = getSafeSiteUrl();
@@ -16,13 +17,13 @@ export const metadata: Metadata = {
     default: "Valet parking",
     template: "%s | Valet parking",
   },
-  description: "Professional valet parking information for venues, events, and hospitality teams.",
+  description: PUBLIC_SITE_DESCRIPTION,
   alternates: { canonical: "/" },
   openGraph: {
     type: "website",
     url: "/",
     title: "Valet parking",
-    description: "Professional valet parking information for venues, events, and hospitality teams.",
+    description: PUBLIC_SITE_DESCRIPTION,
   },
   robots: launchReady ? { index: true, follow: true } : { index: false, follow: false },
 };

@@ -14,6 +14,12 @@ describe("public route metadata", () => {
     expect(contactMetadata.openGraph?.url).toBe("/contact");
   });
 
+  it("preserves the shared placeholder-safe social description on child routes", () => {
+    expect(servicesMetadata.openGraph?.description).toBe(
+      "Professional valet parking information for venues, events, and hospitality teams.",
+    );
+  });
+
   it("keeps thank-you status routes out of search", () => {
     expect(contactStatusMetadata.robots).toEqual({ index: false, follow: false });
   });

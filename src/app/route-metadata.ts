@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 
+export const PUBLIC_SITE_DESCRIPTION = "Professional valet parking information for venues, events, and hospitality teams.";
+
 export function marketingMetadata(pathname: string, title: string): Metadata {
   return {
     title,
@@ -8,6 +10,7 @@ export function marketingMetadata(pathname: string, title: string): Metadata {
       type: "website",
       url: pathname,
       title,
+      description: PUBLIC_SITE_DESCRIPTION,
     },
   };
 }
