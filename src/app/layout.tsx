@@ -5,13 +5,26 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import "../styles/tokens.css";
 import "./globals.css";
+import { getSafeSiteUrl, isLaunchReady } from "./site-url";
+
+const siteUrl = getSafeSiteUrl();
+const launchReady = isLaunchReady();
 
 export const metadata: Metadata = {
+  metadataBase: siteUrl,
   title: {
-    default: "Valet",
-    template: "%s | Valet",
+    default: "Valet parking",
+    template: "%s | Valet parking",
   },
-  description: "Organized valet service for venues, events, and hospitality teams.",
+  description: "Professional valet parking information for venues, events, and hospitality teams.",
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    url: "/",
+    title: "Valet parking",
+    description: "Professional valet parking information for venues, events, and hospitality teams.",
+  },
+  robots: launchReady ? { index: true, follow: true } : { index: false, follow: false },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {

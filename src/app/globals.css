@@ -35,7 +35,7 @@ html::-webkit-scrollbar-thumb:active {
 }
 
 body {
-  min-width: 20rem;
+  min-width: min(20rem, 100%);
   margin: 0;
   background: var(--color-ticket);
   color: var(--color-night);
@@ -110,6 +110,35 @@ a[href] {
   white-space: nowrap;
   border: 0;
 }
+
+.status-page {
+  display: grid;
+  min-height: min(38rem, 100svh);
+  place-items: center;
+  padding-block: var(--space-7);
+}
+
+.status-page__ticket {
+  width: 100%;
+  padding: clamp(var(--space-5), 8vw, var(--space-7));
+  border: 1px solid var(--color-night);
+  border-radius: var(--radius-ticket);
+  background: var(--color-headlamp);
+  box-shadow: var(--shadow-soft);
+}
+
+.status-page h1 {
+  max-width: 14ch;
+  margin: var(--space-2) 0 0;
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 9vw, 5rem);
+  line-height: 0.95;
+  letter-spacing: -0.05em;
+}
+
+.status-page__copy { max-width: 42rem; margin-top: var(--space-4); font-size: 1.125rem; }
+.status-page__copy p { margin: 0; }
+.status-page__actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-5); }
 
 .button {
   --button-background: transparent;
