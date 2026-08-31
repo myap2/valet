@@ -9,7 +9,7 @@ export function ArrivalTicket({ settings }: { readonly settings: SiteSettings })
         <strong>001</strong>
       </div>
       <figure className="arrival-ticket__photo">
-        <Image src="/images/valet-handoff.png" alt="A valet attendant exchanging car keys and a claim ticket beside a sedan." width={1536} height={1024} priority sizes="(min-width: 48rem) 50vw, calc(100vw - 2rem)" />
+        <Image src="/images/valet-handoff.png" alt="A valet attendant exchanging car keys and a claim ticket beside a sedan." width={1536} height={1024} preload sizes="(min-width: 48rem) 50vw, calc(100vw - 2rem)" />
         <figcaption>Car drop-off <span aria-hidden="true">→</span> key handoff <span aria-hidden="true">→</span> vehicle return</figcaption>
       </figure>
       <div className="arrival-ticket__body">

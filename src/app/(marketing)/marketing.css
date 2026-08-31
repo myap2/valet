@@ -202,7 +202,7 @@
 .arrival-ticket__topline strong { color: var(--color-dispatch); }
 
 .arrival-ticket__photo { margin: 0; border-bottom: 1px solid var(--color-night); background: var(--color-night); }
-.arrival-ticket__photo img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; object-position: center; }
+.arrival-ticket__photo img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; object-position: center; }
 .arrival-ticket__photo figcaption { padding: var(--space-2) var(--space-4); background: var(--color-night); color: var(--color-headlamp); font-family: var(--font-mono); font-size: 0.7rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
 .arrival-ticket__body { padding: var(--space-5) var(--space-4) var(--space-4); }
 .arrival-ticket h2 { max-width: 12ch; font-size: clamp(2rem, 6vw, 3.3rem); }
