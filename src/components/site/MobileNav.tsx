@@ -34,6 +34,15 @@ export function MobileNav({ settings }: { readonly settings: SiteSettings }) {
     return () => document.removeEventListener("keydown", onKeyDown);
   }, [menuOpen]);
 
+  useEffect(() => {
+    if (!menuOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [menuOpen]);
+
   function handleMobileRouteClick(event: MouseEvent<HTMLAnchorElement>, href: string) {
     if (pathname === href) event.preventDefault();
     closeMenu(true);

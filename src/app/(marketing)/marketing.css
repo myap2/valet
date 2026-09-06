@@ -12,6 +12,8 @@
 }
 
 .site-header {
+  position: relative;
+  z-index: 6;
   border-bottom: 1px solid var(--night-22);
   background: var(--color-ticket);
 }
@@ -75,11 +77,16 @@
 }
 
 .site-nav__menu {
-  grid-column: 1 / -1;
-  margin: 0 calc(var(--space-4) * -1);
+  position: absolute;
+  top: 100%;
+  right: 0;
+  left: 0;
+  z-index: 7;
   padding: var(--space-3) var(--space-4) var(--space-4);
+  border-bottom: 1px solid var(--color-night);
   border-top: 1px solid var(--night-18);
   background: var(--color-headlamp);
+  box-shadow: 0 0.75rem 1.25rem var(--night-shadow);
 }
 
 .site-nav__desktop { display: none; }

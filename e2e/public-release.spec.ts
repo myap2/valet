@@ -41,6 +41,21 @@ test("all public routes render without serious accessibility violations", async 
   }
 });
 
+test("mobile menu overlays the page instead of pushing content down", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/");
+
+  const heading = page.getByRole("heading", { level: 1 });
+  const before = await heading.boundingBox();
+  await page.getByRole("button", { name: "Open navigation" }).click();
+  const after = await heading.boundingBox();
+
+  expect(before, "the homepage heading should have rendered").not.toBeNull();
+  expect(after, "the homepage heading should remain rendered").not.toBeNull();
+  expect(after!.y).toBeCloseTo(before!.y, 0);
+  await expect(page.getByRole("navigation", { name: "Mobile navigation" })).toBeVisible();
+});
+
 test("desktop and mobile navigation preserve access to public routes", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/");
