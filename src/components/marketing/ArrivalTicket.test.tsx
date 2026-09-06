@@ -15,19 +15,17 @@ it("uses the valet handoff photograph as the claim-ticket visual", () => {
   expect(screen.getByText(/vehicle return/i)).toBeInTheDocument();
 });
 
-it("keeps the valet handoff photograph in a responsive three-by-two crop", () => {
+it("crops the valet handoff photograph to a wide ticket banner", () => {
   const stylesheet = document.createElement("style");
   stylesheet.textContent = readFileSync(resolve(process.cwd(), "src/app/(marketing)/marketing.css"), "utf8");
   document.head.append(stylesheet);
 
   try {
-    const photoRule = Array.from(stylesheet.sheet?.cssRules ?? []).find(
-      (rule): rule is CSSStyleRule => rule instanceof CSSStyleRule && rule.selectorText === ".arrival-ticket__photo img",
-    );
+    const rules = Array.from(stylesheet.sheet?.cssRules ?? []).filter((rule): rule is CSSStyleRule => rule instanceof CSSStyleRule);
+    const frameRule = rules.find((rule) => rule.selectorText === ".arrival-ticket__photo-frame");
+    const photoRule = rules.find((rule) => rule.selectorText === ".arrival-ticket__photo-frame img");
 
-    expect(photoRule?.style.width).toBe("100%");
-    expect(photoRule?.style.height).toBe("auto");
-    expect(photoRule?.style.aspectRatio).toBe("3 / 2");
+    expect(frameRule?.style.aspectRatio).toBe("2 / 1");
     expect(photoRule?.style.objectFit).toBe("cover");
   } finally {
     stylesheet.remove();
