@@ -114,10 +114,11 @@ it("does not reserve a homepage proof wrapper for an empty published payload", a
   expect([...container.querySelectorAll(".site-shell")].some((shell) => shell.childElementCount === 0)).toBe(false);
 });
 
-it("omits ticket route metadata when there are no process steps", () => {
+it("prints the valet route on the claim ticket", () => {
   render(<ArrivalTicket settings={fallbackContent.settings} />);
 
-  expect(screen.queryByText(/^route$/i)).not.toBeInTheDocument();
+  expect(screen.getByText(/^route$/i)).toBeInTheDocument();
+  expect(screen.getByText(/car drop-off/i)).toBeInTheDocument();
 });
 
 it("renders a real contact form as the public conversion", async () => {
