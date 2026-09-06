@@ -11,7 +11,6 @@ describe("release readiness", () => {
       expect.stringMatching(/SITE_LAUNCH_READY/),
       expect.stringMatching(/site URL/i),
       expect.stringMatching(/placeholder/i),
-      expect.stringMatching(/quote gateway/i),
       expect.stringMatching(/contact gateway/i),
     ]));
   });
@@ -21,7 +20,6 @@ describe("release readiness", () => {
       launchReady: "true",
       siteUrl: "https://valet.example",
       placeholderBranding: false,
-      quoteGatewayReady: true,
       contactGatewayReady: true,
     });
 

@@ -18,7 +18,6 @@ export function evaluateReleaseReadiness(config) {
   if (config.launchReady !== "true") findings.push('Set SITE_LAUNCH_READY="true" only after the launch checklist is complete.');
   if (!isPublicLaunchUrl(config.siteUrl)) findings.push("Set NEXT_PUBLIC_SITE_URL to a valid, non-local public site URL.");
   if (config.placeholderBranding) findings.push("Replace placeholder branding and verify published public site content before launch.");
-  if (!config.quoteGatewayReady) findings.push("Connect and verify the production quote gateway before launch.");
   if (!config.contactGatewayReady) findings.push("Connect and verify the production contact gateway before launch.");
   return { ready: findings.length === 0, findings };
 }
@@ -28,7 +27,6 @@ export function getPreviewReleaseConfig(env = process.env) {
     launchReady: env.SITE_LAUNCH_READY,
     siteUrl: env.NEXT_PUBLIC_SITE_URL,
     placeholderBranding: true,
-    quoteGatewayReady: false,
     contactGatewayReady: false,
   };
 }

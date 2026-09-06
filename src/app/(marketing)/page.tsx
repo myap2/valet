@@ -31,7 +31,7 @@ export default async function HomePage() {
           <h1>{headline}</h1>
           {homepageBody ? <p className="hero__body">{homepageBody}</p> : null}
           <div className="hero__actions">
-            <Link className="button button--solid button--brand" href="/request-a-quote">Request a valet quote</Link>
+            <Link className="button button--solid button--brand" href="/contact">Contact us</Link>
             {contact ? <a className="button button--outline button--neutral" href={`tel:${contact.phone}`}>Call now</a> : <span className="setup-guidance">Call setup is needed before this action can be published.</span>}
           </div>
         </div>
@@ -57,7 +57,7 @@ export default async function HomePage() {
 
       <section className="content-section site-shell procedure-section" aria-labelledby="procedure-heading">
         <SectionHeading id="procedure-heading" eyebrow="Operational notes" title="Keys and incident notes">
-          <p>Use the quote request to share the handoff details your location already requires. Confirm key handling, retrieval instructions, and where incident notes should be directed before service begins.</p>
+          <p>Share the handoff details your location already requires when you call or send a message. Confirm key handling, retrieval instructions, and where incident notes should be directed before service begins.</p>
         </SectionHeading>
         <p className="procedure-note">For damage or an incident, document the condition and contact details promptly so the company can review the report with the venue.</p>
       </section>
@@ -80,7 +80,7 @@ export default async function HomePage() {
       </section> : null}
 
       {content.proof.status === "published" && (content.proof.testimonials.length > 0 || content.proof.trustItems.length > 0) ? <div className="site-shell"><ProofSection proof={content.proof} /></div> : null}
-      <div className="site-shell"><CallToAction settings={settings} title="Plan the arrival handoff"><p>Tell us the location, timing, expected vehicle count, and parking details you know today.</p></CallToAction></div>
+      <div className="site-shell"><CallToAction settings={settings} title="Plan the arrival handoff"><p>Call or send a message with the location, timing, and parking details you know today.</p></CallToAction></div>
     </>
   );
 }

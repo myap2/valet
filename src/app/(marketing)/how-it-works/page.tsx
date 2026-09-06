@@ -20,7 +20,7 @@ export default async function HowItWorksPage() {
       {content.processSteps.length > 0 ? <section className="content-section site-shell"><ArrivalPath steps={content.processSteps} headingLevel={2} /></section> : null}
       <section className="content-section site-shell procedure-section">
         <SectionHeading eyebrow="Key handling" title="Confirm the handoff details before service">
-          <p>Use the quote request to describe the parking arrangement, retrieval flow, and contacts available at the location. The service plan can then reflect the details you provide.</p>
+          <p>When you call or send a message, describe the parking arrangement, retrieval flow, and contacts available at the location. The service plan can then reflect the details you provide.</p>
         </SectionHeading>
         <SectionHeading eyebrow="Incident reporting" title="Record details promptly">
           <p>If an incident occurs, document the known condition and contact details promptly. The company can review the report and determine the next conversation with the venue.</p>

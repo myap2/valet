@@ -14,7 +14,7 @@ export function CallToAction({ settings, title, children }: { readonly settings:
         {children ? <div>{children}</div> : null}
       </div>
       <div className="call-to-action__actions">
-        <Link className="button button--solid button--brand" href="/request-a-quote">Request a quote</Link>
+        <Link className="button button--solid button--brand" href="/contact">Contact</Link>
         {contact ? (
           <>
             <a className="button button--outline button--neutral" href={`tel:${contact.phone}`}>Call</a>

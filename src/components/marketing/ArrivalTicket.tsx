@@ -17,7 +17,7 @@ export function ArrivalTicket({ settings }: { readonly settings: SiteSettings })
         <h2>Car valet, from curb to return.</h2>
         <dl>
           <div><dt>Service area</dt><dd>{settings.primaryServiceAreaSummary}</dd></div>
-          <div><dt>Next step</dt><dd>Request a valet quote</dd></div>
+          <div><dt>Next step</dt><dd>Call or send a message</dd></div>
         </dl>
       </div>
       <div className="arrival-ticket__route" aria-hidden="true"><span /><span /><span /></div>

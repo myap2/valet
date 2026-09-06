@@ -1,14 +1,8 @@
 import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
-const publicRoutes = ["/", "/services", "/how-it-works", "/about", "/request-a-quote", "/contact", "/privacy"];
+const publicRoutes = ["/", "/services", "/how-it-works", "/about", "/contact", "/privacy"];
 const localOrigin = "http://localhost:3000";
-
-function futureEventDate() {
-  const date = new Date();
-  date.setUTCDate(date.getUTCDate() + 90);
-  return date.toISOString().slice(0, 10);
-}
 
 async function expectNoSeriousAxeViolations(page: import("@playwright/test").Page) {
   const results = await new AxeBuilder({ page }).analyze();
@@ -37,22 +31,6 @@ async function expectNoHorizontalOverflow(page: import("@playwright/test").Page)
       .map((element) => ({ className: element.className, right: Math.ceil(element.getBoundingClientRect().right) })),
   }));
   if (dimensions.document > dimensions.viewport) throw new Error(`Horizontal overflow: ${JSON.stringify(dimensions)}`);
-}
-
-async function reachQuoteParking(page: import("@playwright/test").Page) {
-  await page.goto("/request-a-quote");
-  await page.getByLabel("Name").fill("Jordan Lee");
-  await page.getByLabel("Email").fill("jordan@example.com");
-  await page.getByLabel("Phone").fill("555-0100");
-  await page.getByLabel("Event or business address").fill("100 Main Street");
-  await page.getByLabel("Service type").selectOption({ index: 1 });
-  await page.getByRole("button", { name: "Continue" }).click();
-  await page.getByLabel("Event date").fill(futureEventDate());
-  await page.getByLabel("Start time").fill("18:00");
-  await page.locator("#quote-endTime").fill("22:00");
-  await page.getByLabel("Estimated vehicles").fill("20");
-  await page.getByLabel("Estimated guests").fill("80");
-  await page.getByRole("button", { name: "Continue" }).click();
 }
 
 test("all public routes render without serious accessibility violations", async ({ page }) => {
@@ -139,41 +117,26 @@ test("keyboard-only contact journey validates, submits, and retains the unavaila
   await expect(message).toHaveValue("Please call about weekly keyboard service.");
 });
 
-test("quote validation and unavailable delivery retain quote details", async ({ page }) => {
+test("retired quote routes redirect to contact", async ({ page }) => {
   await page.goto("/request-a-quote");
-  await page.getByRole("button", { name: "Continue" }).click();
-  await expect(page.getByLabel("Name")).toBeFocused();
-  await reachQuoteParking(page);
-  await page.getByLabel("Vehicle parking description").fill("North curbside arrival lane");
-  await page.getByRole("button", { name: "Continue" }).click();
-  await page.getByRole("button", { name: "Submit quote request" }).click();
-  await expect(page.getByText(/online quote submission is not connected/i)).toBeVisible();
-  await page.getByRole("button", { name: "Edit parking" }).click();
-  await expect(page.getByLabel("Vehicle parking description")).toHaveValue("North curbside arrival lane");
+  await expect(page).toHaveURL(/\/contact$/);
+  await expect(page.getByRole("heading", { name: /^contact$/i })).toBeVisible();
+
+  await page.goto("/request-a-quote/thank-you");
+  await expect(page).toHaveURL(/\/contact$/);
 });
 
 test("unsaved contact work opens the app-owned discard dialog", async ({ page }) => {
   await page.goto("/contact");
   await page.getByLabel("Name").fill("Jordan Lee");
-  await page.getByRole("link", { name: "Request a quote" }).first().click();
+  await page.getByRole("navigation", { name: "Desktop navigation" }).getByRole("link", { name: "Services" }).click();
   await expect(page.getByRole("dialog", { name: "Discard your message?" })).toBeVisible();
   await expectNoSeriousAxeViolations(page);
   await page.getByRole("button", { name: "Keep editing" }).click();
   await expect(page).toHaveURL(/\/contact$/);
-  await page.getByRole("link", { name: "Request a quote" }).first().click();
+  await page.getByRole("navigation", { name: "Desktop navigation" }).getByRole("link", { name: "Services" }).click();
   await page.getByRole("button", { name: "Discard and leave" }).click();
-  await expect(page).toHaveURL(/\/request-a-quote$/);
-});
-
-test("quote attachments reject a fourth file before submission", async ({ page }) => {
-  await reachQuoteParking(page);
-  await page.getByLabel("Parking photos or map").setInputFiles([
-    { name: "one.pdf", mimeType: "application/pdf", buffer: Buffer.from("one") },
-    { name: "two.pdf", mimeType: "application/pdf", buffer: Buffer.from("two") },
-    { name: "three.pdf", mimeType: "application/pdf", buffer: Buffer.from("three") },
-    { name: "four.pdf", mimeType: "application/pdf", buffer: Buffer.from("four") },
-  ]);
-  await expect(page.getByText(/you can attach up to 3 files/i)).toBeVisible();
+  await expect(page).toHaveURL(/\/services$/);
 });
 
 test("404 returns a real not-found response and offers branded recovery", async ({ page }) => {
@@ -181,7 +144,7 @@ test("404 returns a real not-found response and offers branded recovery", async 
   expect(response?.status()).toBe(404);
   await expect(page.getByRole("heading", { name: /not on the route/i })).toBeVisible();
   await expect(page.getByRole("link", { name: "Home" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Request a valet quote" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Contact" })).toBeVisible();
 });
 
 test("robots protects previews and sitemap enumerates public routes", async ({ page }) => {
@@ -189,6 +152,7 @@ test("robots protects previews and sitemap enumerates public routes", async ({ p
   await expect(page.locator("body")).toContainText("Disallow: /");
   await page.goto("/sitemap.xml");
   for (const route of publicRoutes) await expect(page.locator("body")).toContainText(route === "/" ? "localhost:3000" : route);
+  await expect(page.locator("body")).not.toContainText("/request-a-quote");
 });
 
 test("public metadata uses the current route while preview and status pages remain noindex", async ({ page }) => {

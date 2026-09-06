@@ -18,9 +18,11 @@ it("provides every required navigation destination", async () => {
   await user.click(screen.getByRole("button", { name: /open navigation/i }));
   const mobileNav = screen.getByRole("navigation", { name: /mobile navigation/i });
 
-  for (const name of ["Home", "Services", "How it works", "About", "Request a quote", "Contact"]) {
+  for (const name of ["Home", "Services", "How it works", "About", "Contact"]) {
     expect(within(mobileNav).getByRole("link", { name: new RegExp(`^${name}$`, "i") })).toBeInTheDocument();
   }
+
+  expect(screen.queryByRole("link", { name: /request a quote/i })).not.toBeInTheDocument();
 });
 
 it("marks the active route as the current page", async () => {
@@ -77,6 +79,7 @@ it("creates live Call and Email links only for published contact settings", () =
   };
 
   const { rerender } = render(<CallToAction settings={publishedSettings} title="Plan the arrival handoff" />);
+  expect(screen.getByRole("link", { name: /^contact$/i })).toHaveAttribute("href", "/contact");
   expect(screen.getByRole("link", { name: /^call$/i })).toHaveAttribute("href", "tel:+13035550111");
   expect(screen.getByRole("link", { name: /^email$/i })).toHaveAttribute("href", "mailto:arrivals@example.org");
 
@@ -97,6 +100,7 @@ it("keeps a long short name accessible without changing the visible toggle targe
 it("labels unavailable mobile call action with setup guidance instead of a false link", () => {
   render(<MobileActions settings={fallbackContent.settings} />);
 
+  expect(screen.getByRole("link", { name: /^contact$/i })).toHaveAttribute("href", "/contact");
   expect(screen.getByText(/^call$/i)).not.toHaveAttribute("href");
   const guidance = screen.getByRole("status");
   expect(guidance).toHaveTextContent(/contact setup needed/i);

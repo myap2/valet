@@ -33,7 +33,7 @@ export const fallbackContent: SiteContent = {
     { title: "Vehicle return", description: "Plan how guest vehicles return at the end of the visit or event.", sortOrder: 30 },
   ],
   faqs: [
-    { question: "How do I request a quote?", answer: "Share your event details and the company can follow up with next steps.", sortOrder: 10 },
+    { question: "How do I get in touch?", answer: "Call, email, or send a message on the contact page. The company prepares quotes after that conversation.", sortOrder: 10 },
     { question: "What should I share about parking?", answer: "Include what you know about onsite, offsite, or unknown parking arrangements.", sortOrder: 20 },
     { question: "Where can I find insurance or license details?", answer: "These details are not published in placeholder content. Contact the company for current information.", sortOrder: 30 },
     { question: "How does tipping work?", answer: "Tipping guidance is not published in placeholder content. Contact the company for current information.", sortOrder: 40 },
