@@ -118,7 +118,12 @@ it("creates live Call and Email links only for published contact settings", () =
   expect(screen.getByRole("link", { name: /^call$/i })).toHaveAttribute("href", "tel:+13035550111");
   expect(screen.getByRole("link", { name: /^email$/i })).toHaveAttribute("href", "mailto:arrivals@example.org");
 
-  rerender(<CallToAction settings={fallbackContent.settings} title="Plan the arrival handoff" />);
+  const placeholderSettings = {
+    ...fallbackContent.settings,
+    isPlaceholderBranding: true,
+  };
+
+  rerender(<CallToAction settings={placeholderSettings} title="Plan the arrival handoff" />);
   expect(screen.getByText(/contact setup is needed/i)).toBeInTheDocument();
   expect(screen.getByText(/^call$/i)).not.toHaveAttribute("href");
   expect(screen.getByText(/^email$/i)).not.toHaveAttribute("href");
@@ -133,11 +138,18 @@ it("keeps a long short name accessible without changing the visible toggle targe
 });
 
 it("labels unavailable mobile call action with setup guidance instead of a false link", () => {
-  render(<MobileActions settings={fallbackContent.settings} />);
+  render(<MobileActions settings={{ ...fallbackContent.settings, isPlaceholderBranding: true }} />);
 
   expect(screen.getByRole("link", { name: /^contact$/i })).toHaveAttribute("href", "/contact");
   expect(screen.getByText(/^call$/i)).not.toHaveAttribute("href");
   const guidance = screen.getByRole("status");
   expect(guidance).toHaveTextContent(/contact setup needed/i);
   expect(guidance).not.toHaveClass("visually-hidden");
+});
+
+it("creates a live call action when published contact is available", () => {
+  render(<MobileActions settings={fallbackContent.settings} />);
+
+  expect(screen.getByRole("link", { name: /^contact$/i })).toHaveAttribute("href", "/contact");
+  expect(screen.getByRole("link", { name: /^call$/i })).toHaveAttribute("href", `tel:${fallbackContent.settings.phoneE164}`);
 });

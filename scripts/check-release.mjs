@@ -23,11 +23,12 @@ export function evaluateReleaseReadiness(config) {
 }
 
 export function getPreviewReleaseConfig(env = process.env) {
+  const isExplicitPreview = env.SITE_LAUNCH_READY !== "true";
   return {
     launchReady: env.SITE_LAUNCH_READY,
     siteUrl: env.NEXT_PUBLIC_SITE_URL,
-    placeholderBranding: true,
-    contactGatewayReady: false,
+    placeholderBranding: isExplicitPreview || env.PLACEHOLDER_BRANDING === "true",
+    contactGatewayReady: !isExplicitPreview && env.CONTACT_GATEWAY_READY !== "false",
   };
 }
 

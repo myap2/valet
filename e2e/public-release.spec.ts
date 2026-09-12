@@ -88,7 +88,7 @@ test("narrow and enlarged-text public pages do not horizontally overflow", async
   )).toBe("none");
 });
 
-test("contact validation and unavailable delivery preserve entered message", async ({ page }) => {
+test("contact validation and successful submission confirms the inquiry", async ({ page }) => {
   await page.goto("/contact");
   await page.getByRole("button", { name: "Send message" }).click();
   await expect(page.getByLabel("Name")).toBeFocused();
@@ -98,11 +98,12 @@ test("contact validation and unavailable delivery preserve entered message", asy
   await page.getByLabel("Phone").fill("555-0100");
   await page.locator("#contact-message").fill("Please call about weekly service.");
   await page.getByRole("button", { name: "Send message" }).click();
-  await expect(page.getByText(/online contact submission is not connected/i)).toContainText(/not sent or stored/i);
-  await expect(page.locator("#contact-message")).toHaveValue("Please call about weekly service.");
+  await expect(page).toHaveURL(/\/contact\/thank-you\?reference=VC-/);
+  await expect(page.getByRole("heading", { name: /thank you for contacting us/i })).toBeVisible();
+  await expect(page.getByText(/VC-\d{8}-[A-Z0-9]{8}/)).toBeVisible();
 });
 
-test("keyboard-only contact journey validates, submits, and retains the unavailable message", async ({ page }) => {
+test("keyboard-only contact journey validates, submits, and confirms message", async ({ page }) => {
   await page.goto("/contact");
   const name = page.locator("#contact-name");
   const email = page.locator("#contact-email");
@@ -128,9 +129,10 @@ test("keyboard-only contact journey validates, submits, and retains the unavaila
   await expect(submit).toBeFocused();
   await page.keyboard.press("Enter");
 
-  await expect(page.getByText(/online contact submission is not connected/i)).toContainText(/not sent or stored/i);
-  await expect(message).toHaveValue("Please call about weekly keyboard service.");
+  await expect(page).toHaveURL(/\/contact\/thank-you\?reference=VC-/);
+  await expect(page.getByRole("heading", { name: /thank you for contacting us/i })).toBeVisible();
 });
+
 
 test("retired quote routes redirect to contact", async ({ page }) => {
   await page.goto("/request-a-quote");

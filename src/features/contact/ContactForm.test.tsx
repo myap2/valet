@@ -3,7 +3,9 @@ import userEvent from "@testing-library/user-event";
 import { vi } from "vitest";
 
 import { ContactForm } from "./ContactForm";
+import { unavailableContactGateway } from "./contact-gateway.client";
 import { ContactConfirmation } from "../../app/(marketing)/contact/thank-you/ContactConfirmation";
+
 
 async function completeForm() {
   const user = userEvent.setup();
@@ -71,6 +73,6 @@ it("rejects malformed success references without navigating or marking success",
 });
 
 async function completeFormAfterRender() {
-  render(<ContactForm />);
+  render(<ContactForm gateway={unavailableContactGateway} />);
   return completeForm();
 }

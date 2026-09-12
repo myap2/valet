@@ -30,14 +30,15 @@ describe("loadSiteContent", () => {
     expect(fallbackContent.settings.processIntro).toMatch(/valet parking/i);
   });
 
-  it("uses the company name while keeping unpublished contact placeholders", () => {
+  it("uses the company name and published contact settings", () => {
     expect(fallbackContent.settings.companyName).toBe("Red Rock Valet");
     expect(fallbackContent.settings.shortName).toBe("Red Rock Valet");
     expect(fallbackContent.settings.primaryServiceAreaSummary).toBe("Saint George, Utah");
-    expect(fallbackContent.settings.isPlaceholderBranding).toBe(true);
+    expect(fallbackContent.settings.isPlaceholderBranding).toBe(false);
     expect(fallbackContent.faqs.every((faq) => !/\bthe company\b/i.test(faq.answer))).toBe(true);
     expect(fallbackContent.faqs.filter((faq) => faq.answer.includes("Red Rock Valet")).length).toBeGreaterThan(0);
   });
+
 
   it("publishes only verified and visible proof records", async () => {
     const content = await loadSiteContent(
