@@ -51,7 +51,7 @@ export function MobileNav({ settings }: { readonly settings: SiteSettings }) {
   return (
     <div className="site-nav">
       <Link className="site-wordmark" href="/" aria-label={`${settings.shortName} home`}>
-        <span className="site-wordmark__mark" aria-hidden="true">V</span>
+        <span className="site-wordmark__mark" aria-hidden="true">{settings.shortName.trim().charAt(0)}</span>
         <span className="site-wordmark__name">{settings.shortName}</span>
       </Link>
       <button

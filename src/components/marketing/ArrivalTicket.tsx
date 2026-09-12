@@ -8,7 +8,7 @@ export function ArrivalTicket({ settings }: { readonly settings: SiteSettings })
         <strong>001</strong>
       </div>
       <div className="arrival-ticket__body">
-        <p className="eyebrow">Valet parking</p>
+        <p className="eyebrow">{settings.shortName}</p>
         <h2>Car valet, from curb to return.</h2>
         <dl>
           <div><dt>Route</dt><dd>Car drop-off <span aria-hidden="true">→</span> key handoff <span aria-hidden="true">→</span> vehicle return</dd></div>

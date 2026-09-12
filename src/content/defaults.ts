@@ -1,20 +1,22 @@
 import type { SiteContent } from "./types";
 
+export const COMPANY_NAME = "Red Rock Valet";
+
 export const fallbackContent: SiteContent = {
   settings: {
-    companyName: "Your Valet Company",
-    shortName: "Your Valet Company",
+    companyName: COMPANY_NAME,
+    shortName: COMPANY_NAME,
     phoneDisplay: "(000) 000-0000",
     phoneE164: "+10000000000",
     email: "hello@example.com",
-    primaryServiceAreaSummary: "Your service area",
+    primaryServiceAreaSummary: "Saint George, Utah",
     businessTimezone: "America/Denver",
     homepageHeadline: "Professional valet parking for events and venues.",
-  homepageBody:
+    homepageBody:
       "Professional valet parking helps park and return guest vehicles for events and venues.",
     servicesIntro: "Explore valet parking services for your event, venue, or ongoing guest-arrival needs.",
     processIntro: "See how valet parking moves from vehicle drop-off through key handoff to vehicle return.",
-    aboutIntro: "Replace this placeholder with your company story and operating principles.",
+    aboutIntro: `${COMPANY_NAME} provides professional valet parking for events and venues around Saint George, Utah.`,
     isPlaceholderBranding: true,
   },
   services: [
@@ -33,17 +35,17 @@ export const fallbackContent: SiteContent = {
     { title: "Vehicle return", description: "Plan how guest vehicles return at the end of the visit or event.", sortOrder: 30 },
   ],
   faqs: [
-    { question: "How do I get in touch?", answer: "Call, email, or send a message on the contact page. The company prepares quotes after that conversation.", sortOrder: 10 },
+    { question: "How do I get in touch?", answer: `Call, email, or send a message on the contact page. ${COMPANY_NAME} prepares quotes after that conversation.`, sortOrder: 10 },
     { question: "What should I share about parking?", answer: "Include what you know about onsite, offsite, or unknown parking arrangements.", sortOrder: 20 },
-    { question: "Where can I find insurance or license details?", answer: "These details are not published in placeholder content. Contact the company for current information.", sortOrder: 30 },
-    { question: "How does tipping work?", answer: "Tipping guidance is not published in placeholder content. Contact the company for current information.", sortOrder: 40 },
-    { question: "How are keys handled?", answer: "Key-handling details are not published in placeholder content. Contact the company for current information.", sortOrder: 50 },
-    { question: "What event size can I request?", answer: "Share your expected vehicle and guest counts so the company can discuss your event needs.", sortOrder: 60 },
-    { question: "What is the cancellation policy?", answer: "Cancellation details are not published in placeholder content. Contact the company for current information.", sortOrder: 70 },
-    { question: "How is liability handled?", answer: "Liability details are not published in placeholder content. Contact the company for current information.", sortOrder: 80 },
+    { question: "Where can I find insurance or license details?", answer: `These details are not published here yet. Contact ${COMPANY_NAME} for current information.`, sortOrder: 30 },
+    { question: "How does tipping work?", answer: `Tipping guidance is not published here yet. Contact ${COMPANY_NAME} for current information.`, sortOrder: 40 },
+    { question: "How are keys handled?", answer: `Key-handling details are not published here yet. Contact ${COMPANY_NAME} for current information.`, sortOrder: 50 },
+    { question: "What event size can I request?", answer: `Share your expected vehicle and guest counts so ${COMPANY_NAME} can discuss your event needs.`, sortOrder: 60 },
+    { question: "What is the cancellation policy?", answer: `Cancellation details are not published here yet. Contact ${COMPANY_NAME} for current information.`, sortOrder: 70 },
+    { question: "How is liability handled?", answer: `Liability details are not published here yet. Contact ${COMPANY_NAME} for current information.`, sortOrder: 80 },
   ],
   serviceAreas: [
-    { name: "Your service area", description: "Replace with the locations you serve.", isPrimary: true, sortOrder: 10 },
+    { name: "Saint George, Utah", description: "Red rock communities around Saint George and nearby venue locations.", isPrimary: true, sortOrder: 10 },
   ],
   proof: { status: "hidden" },
 };

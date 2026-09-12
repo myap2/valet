@@ -16,7 +16,7 @@ describe("public route metadata", () => {
 
   it("preserves the shared placeholder-safe social description on child routes", () => {
     expect(servicesMetadata.openGraph?.description).toBe(
-      "Professional valet parking information for venues, events, and hospitality teams.",
+      "Red Rock Valet provides professional valet parking information for venues, events, and hospitality teams.",
     );
   });
 

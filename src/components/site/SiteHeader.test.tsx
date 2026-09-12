@@ -14,6 +14,13 @@ import { CallToAction } from "../marketing/CallToAction";
 import { MobileActions } from "./MobileActions";
 import { fallbackContent } from "../../content/defaults";
 
+it("renders the company short name in the wordmark", () => {
+  render(<MobileNav settings={fallbackContent.settings} />);
+
+  expect(screen.getByRole("link", { name: `${fallbackContent.settings.shortName} home` })).toHaveTextContent("Red Rock Valet");
+  expect(screen.getByText("R")).toBeInTheDocument();
+});
+
 it("provides every required navigation destination", async () => {
   const user = userEvent.setup();
   render(<SiteHeader settings={fallbackContent.settings} />);

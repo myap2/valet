@@ -172,7 +172,7 @@ test("robots protects previews and sitemap enumerates public routes", async ({ p
 
 test("public metadata uses the current route while preview and status pages remain noindex", async ({ page }) => {
   await page.goto("/contact");
-  await expect(page).toHaveTitle("Contact | Valet parking");
+  await expect(page).toHaveTitle("Contact | Red Rock Valet");
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", `${localOrigin}/contact`);
   await expect(page.locator('meta[property="og:url"]')).toHaveAttribute("content", `${localOrigin}/contact`);
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex, nofollow");
