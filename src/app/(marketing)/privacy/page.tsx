@@ -22,7 +22,7 @@ export default async function PrivacyPage() {
       <section>
         <h2>Information We Collect</h2>
         <p>
-          When you request a quote or contact {settings.companyName}, we collect the personal information you voluntarily provide, including your name, email address, phone number, and details regarding your event or venue parking needs.
+          When you contact {settings.companyName}, we collect the name, email address, phone number, and message you provide. The website processes your IP address to limit repeated submissions and stores a hashed value for that purpose. Hosting providers may also retain access logs.
         </p>
       </section>
 
@@ -41,14 +41,14 @@ export default async function PrivacyPage() {
       <section>
         <h2>Information Sharing & Retention</h2>
         <p>
-          {settings.companyName} does not sell, rent, or trade your personal information to third parties. We only share information with trusted service providers necessary to operate our business (such as transactional email providers and secure hosting infrastructure) or when required by applicable law. Inquiries and contact records are retained only as long as necessary to fulfill business operations and service agreements.
+          Requests are stored in our private database through Supabase. Resend processes request notifications and confirmation emails, and our team receives notifications in Gmail. Our website host also processes information needed to serve the site. We use these providers to respond to requests and operate the service. Inquiries and related emails are retained for follow-up and service administration; contact us to ask about or request deletion of your information.
         </p>
       </section>
 
       <section>
         <h2>Data Security</h2>
         <p>
-          We implement industry-standard administrative and technical security measures—including encrypted HTTPS communication, secure server infrastructure, and restricted database access—to protect your personal information from unauthorized access or disclosure.
+          The website uses HTTPS for information sent through the form, and request records are restricted to server-side access. The confirmation page uses a reference stored in your browser session; it does not display the message you submitted.
         </p>
       </section>
 

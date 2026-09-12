@@ -2,7 +2,15 @@ import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
 const publicRoutes = ["/", "/services", "/how-it-works", "/about", "/contact", "/privacy"];
-const localOrigin = "http://localhost:3000";
+const localOrigin = "http://localhost:3100";
+
+async function mockAcceptedContact(page: import("@playwright/test").Page) {
+  await page.route("**/api/contact-submissions", (route) => route.fulfill({
+    status: 200,
+    contentType: "application/json",
+    body: JSON.stringify({ status: "success", reference: "VC-20300612-A1B2C3D4" }),
+  }));
+}
 
 async function expectNoSeriousAxeViolations(page: import("@playwright/test").Page) {
   const results = await new AxeBuilder({ page }).analyze();
@@ -88,7 +96,8 @@ test("narrow and enlarged-text public pages do not horizontally overflow", async
   )).toBe("none");
 });
 
-test("contact validation and successful submission confirms the inquiry", async ({ page }) => {
+test("contact validation and an accepted API response confirm the inquiry", async ({ page }) => {
+  await mockAcceptedContact(page);
   await page.goto("/contact");
   await page.getByRole("button", { name: "Send message" }).click();
   await expect(page.getByLabel("Name")).toBeFocused();
@@ -104,6 +113,7 @@ test("contact validation and successful submission confirms the inquiry", async 
 });
 
 test("keyboard-only contact journey validates, submits, and confirms message", async ({ page }) => {
+  await mockAcceptedContact(page);
   await page.goto("/contact");
   const name = page.locator("#contact-name");
   const email = page.locator("#contact-email");
@@ -168,7 +178,7 @@ test("robots protects previews and sitemap enumerates public routes", async ({ p
   await page.goto("/robots.txt");
   await expect(page.locator("body")).toContainText("Disallow: /");
   await page.goto("/sitemap.xml");
-  for (const route of publicRoutes) await expect(page.locator("body")).toContainText(route === "/" ? "localhost:3000" : route);
+  for (const route of publicRoutes) await expect(page.locator("body")).toContainText(route === "/" ? "localhost:3100" : route);
   await expect(page.locator("body")).not.toContainText("/request-a-quote");
 });
 
@@ -195,16 +205,41 @@ test("keyboard paths and mobile sticky actions keep the next action usable", asy
 
   await page.setViewportSize({ width: 320, height: 700 });
   await page.goto("/contact");
+  await expect(page.getByRole("complementary", { name: "Quick actions" })).toBeVisible();
   await tabUntilFocused(page, page.locator("#contact-message"));
-  const geometry = await page.evaluate(() => {
-    const field = document.querySelector("#contact-message");
-    const actions = document.querySelector(".mobile-actions");
-    return {
-      fieldBottom: field?.getBoundingClientRect().bottom,
-      actionsTop: actions?.getBoundingClientRect().top,
-      position: actions && getComputedStyle(actions).position,
-    };
-  });
-  expect(geometry.position).toBe("fixed");
-  expect(geometry.fieldBottom).toBeLessThanOrEqual(geometry.actionsTop ?? 0);
+  await expect(page.locator(".mobile-actions")).toBeHidden();
+  const field = await page.locator("#contact-message").boundingBox();
+  expect(field).not.toBeNull();
+  expect(field!.y + field!.height).toBeLessThanOrEqual(700);
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("button", { name: "Send message" })).toBeFocused();
+  await expect(page.getByRole("button", { name: "Send message" })).toBeInViewport();
+  await page.getByRole("heading", { name: /^contact$/i }).click();
+  await expect(page.locator(".mobile-actions")).toBeVisible();
+});
+
+test("rotating an open mobile menu restores desktop scrolling and does not reopen it", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Open navigation" }).click();
+  await expect(page.locator("body")).toHaveCSS("overflow", "hidden");
+  await page.setViewportSize({ width: 812, height: 375 });
+  await expect(page.locator("body")).not.toHaveCSS("overflow", "hidden");
+  await expect(page.getByRole("navigation", { name: "Desktop navigation" })).toBeVisible();
+  await page.setViewportSize({ width: 375, height: 812 });
+  await expect(page.getByRole("button", { name: "Open navigation" })).toHaveAttribute("aria-expanded", "false");
+});
+
+test("the real request API rejects a message when storage is not configured", async ({ page }) => {
+  await page.goto("/contact");
+  await page.getByLabel("Name").fill("Jordan Lee");
+  await page.getByLabel("Email").fill("jordan@example.com");
+  await page.getByLabel("Phone").fill("555-0100");
+  await page.locator("#contact-message").fill("Please call about weekly service.");
+  const response = page.waitForResponse("**/api/contact-submissions");
+  await page.getByRole("button", { name: "Send message" }).click();
+  expect((await response).status()).toBe(503);
+  await expect(page.getByRole("region", { name: "Contact form" }).getByRole("alert")).toBeVisible();
+  await expect(page).toHaveURL(/\/contact$/);
+  await expect(page.locator("#contact-message")).toHaveValue("Please call about weekly service.");
 });

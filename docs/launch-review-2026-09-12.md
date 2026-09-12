@@ -1,5 +1,7 @@
 # Red Rock Valet launch review — September 12, 2026
 
+> Historical audit of the pre-fix branch. The request, database, notification, rate-limit, launch-guard, and mobile findings are addressed by the current fixes. Unverified business promises were removed. For remaining account, DNS, and owner checks, follow [launch-checklist.md](launch-checklist.md). The original findings and test results below are retained as history.
+
 Target: a public website where a customer sends a service request and the owner reliably receives it. Bookings, payments, uploads, and a custom admin are outside this launch scope.
 
 **Decision: do not publish the current checkout as a working request service.** The presentation is close, but the contact endpoint confirms requests even when nothing is saved or sent. A next-day launch is plausible if the delivery fixes, business details, and production accounts are resolved today; account access and domain/email verification remain external dependencies.

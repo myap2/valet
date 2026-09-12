@@ -17,6 +17,13 @@ export function MobileNav({ settings }: { readonly settings: SiteSettings }) {
   const pathname = usePathname();
   const toggleRef = useRef<HTMLButtonElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [menuPath, setMenuPath] = useState(pathname);
+
+  // Route changes also come from the wordmark, browser history, or redirects.
+  if (menuPath !== pathname) {
+    setMenuPath(pathname);
+    setMenuOpen(false);
+  }
 
   function closeMenu(restoreFocus = false) {
     setMenuOpen(false);
@@ -42,6 +49,16 @@ export function MobileNav({ settings }: { readonly settings: SiteSettings }) {
       document.body.style.overflow = previousOverflow;
     };
   }, [menuOpen]);
+
+  useEffect(() => {
+    if (typeof window.matchMedia !== "function") return;
+    const desktop = window.matchMedia("(min-width: 48rem)");
+    const onBreakpointChange = (event: MediaQueryListEvent) => {
+      if (event.matches) setMenuOpen(false);
+    };
+    desktop.addEventListener("change", onBreakpointChange);
+    return () => desktop.removeEventListener("change", onBreakpointChange);
+  }, []);
 
   function handleMobileRouteClick(event: MouseEvent<HTMLAnchorElement>, href: string) {
     if (pathname === href) event.preventDefault();

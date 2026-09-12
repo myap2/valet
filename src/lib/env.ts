@@ -1,69 +1,49 @@
 import { z } from "zod";
 
-const publicEnvironmentSchema = z.object({
-  NEXT_PUBLIC_SITE_URL: z.string().url(),
+const publicContentSchema = z.object({
   NEXT_PUBLIC_SUPABASE_URL: z.string().url(),
-  NEXT_PUBLIC_SUPABASE_ANON_KEY: z.string().min(1),
+  NEXT_PUBLIC_SUPABASE_ANON_KEY: z.string().trim().min(1),
+});
+const privateDatabaseSchema = z.object({
+  SUPABASE_URL: z.string().url(),
+  SUPABASE_SERVICE_ROLE_KEY: z.string().trim().min(1),
+});
+const senderSchema = z.string().trim().refine((value) => {
+  const address = value.match(/^[^<>\r\n]+<([^<>]+)>$/)?.[1] ?? value;
+  return !/[\r\n]/.test(value) && z.string().email().safeParse(address).success;
+}, "Enter an email address, optionally with a display name.");
+const emailSchema = z.object({
+  RESEND_API_KEY: z.string().trim().min(1),
+  RESEND_FROM_EMAIL: senderSchema,
+  COMPANY_NOTIFICATION_EMAIL: z.string().trim().email(),
 });
 
-const optionalPublicEnvironmentSchema = publicEnvironmentSchema.partial();
-
-const serverEnvironmentSchema = publicEnvironmentSchema.extend({
-  SUPABASE_SERVICE_ROLE_KEY: z.string().min(1),
-  RESEND_API_KEY: z.string().min(1),
-  RESEND_FROM_EMAIL: z.string().min(1),
-  COMPANY_NOTIFICATION_EMAIL: z.string().email(),
-  RATE_LIMIT_SECRET: z.string().min(16),
-  SITE_LAUNCH_READY: z.enum(["true", "false"]).default("false"),
-});
-
-export type PublicServerEnv = {
-  siteUrl: string;
-  supabaseUrl: string;
-  supabaseAnonKey: string;
-};
-
-export type ServerEnv = PublicServerEnv & {
-  supabaseServiceRoleKey: string;
-  resendApiKey: string;
-  resendFromEmail: string;
-  companyNotificationEmail: string;
-  rateLimitSecret: string;
-  siteLaunchReady: boolean;
-};
+export type PublicServerEnv = { supabaseUrl: string; supabaseAnonKey: string };
 
 export function getPublicServerEnv(): PublicServerEnv {
-  const environment = publicEnvironmentSchema.parse(process.env);
-
-  return {
-    siteUrl: environment.NEXT_PUBLIC_SITE_URL,
-    supabaseUrl: environment.NEXT_PUBLIC_SUPABASE_URL,
-    supabaseAnonKey: environment.NEXT_PUBLIC_SUPABASE_ANON_KEY,
-  };
+  const environment = publicContentSchema.parse(process.env);
+  return { supabaseUrl: environment.NEXT_PUBLIC_SUPABASE_URL, supabaseAnonKey: environment.NEXT_PUBLIC_SUPABASE_ANON_KEY };
 }
 
 export function getOptionalPublicServerEnv(): PublicServerEnv | undefined {
-  const environment = optionalPublicEnvironmentSchema.parse(process.env);
-
-  if (Object.values(environment).every((value) => value === undefined)) {
-    return undefined;
-  }
-
+  // The optional public content backend is separate from private request storage.
+  if (!process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim()) return undefined;
   return getPublicServerEnv();
 }
 
-export function getServerEnv(): ServerEnv {
-  const environment = serverEnvironmentSchema.parse(process.env);
+export function getPrivateDatabaseEnv() {
+  const environment = privateDatabaseSchema.parse({
+    SUPABASE_URL: process.env.SUPABASE_URL?.trim() || process.env.NEXT_PUBLIC_SUPABASE_URL,
+    SUPABASE_SERVICE_ROLE_KEY: process.env.SUPABASE_SERVICE_ROLE_KEY,
+  });
+  return { supabaseUrl: environment.SUPABASE_URL, supabaseServiceRoleKey: environment.SUPABASE_SERVICE_ROLE_KEY };
+}
 
+export function getEmailEnv() {
+  const environment = emailSchema.parse(process.env);
   return {
-    siteUrl: environment.NEXT_PUBLIC_SITE_URL,
-    supabaseUrl: environment.NEXT_PUBLIC_SUPABASE_URL,
-    supabaseAnonKey: environment.NEXT_PUBLIC_SUPABASE_ANON_KEY,
-    supabaseServiceRoleKey: environment.SUPABASE_SERVICE_ROLE_KEY,
     resendApiKey: environment.RESEND_API_KEY,
     resendFromEmail: environment.RESEND_FROM_EMAIL,
     companyNotificationEmail: environment.COMPANY_NOTIFICATION_EMAIL,
-    rateLimitSecret: environment.RATE_LIMIT_SECRET,
-    siteLaunchReady: environment.SITE_LAUNCH_READY === "true",
   };
 }

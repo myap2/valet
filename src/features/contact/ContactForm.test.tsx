@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { vi } from "vitest";
 
@@ -20,7 +20,7 @@ it("keeps entered values when the production gateway is unavailable", async () =
   const user = await completeFormAfterRender();
   await user.click(screen.getByRole("button", { name: /send message/i }));
 
-  expect(await screen.findByRole("alert")).toHaveTextContent(/not sent or stored/i);
+  expect(await screen.findByRole("alert")).toHaveTextContent(/could not confirm/i);
   expect(screen.getByLabelText(/^message/i)).toHaveValue("Please call about weekly service.");
 });
 
@@ -44,7 +44,7 @@ it("keeps values after a rejected gateway and records same-tab success before en
   render(<ContactForm gateway={rejected} navigate={navigate} />);
   await completeForm();
   await user.click(screen.getByRole("button", { name: /send message/i }));
-  expect(await screen.findByRole("alert")).toHaveTextContent(/not sent or stored/i);
+  expect(await screen.findByRole("alert")).toHaveTextContent(/could not confirm/i);
   expect(screen.getByLabelText(/^message/i)).toHaveValue("Please call about weekly service.");
 });
 
@@ -60,6 +60,18 @@ it("writes a valid same-tab marker before encoded success navigation", async () 
   expect(await screen.findByRole("heading", { name: /thank you for contacting us/i })).toBeInTheDocument();
 });
 
+it("keeps keyboard focus in the field as validation errors clear", async () => {
+  const user = userEvent.setup();
+  render(<ContactForm />);
+  await user.click(screen.getByRole("button", { name: /send message/i }));
+  await waitFor(() => expect(screen.getByLabelText(/^name/i)).toHaveFocus());
+  await user.keyboard("Jordan Lee");
+  expect(screen.getByLabelText(/^name/i)).toHaveValue("Jordan Lee");
+  expect(screen.getByLabelText(/^name/i)).toHaveFocus();
+  await user.tab();
+  expect(screen.getByLabelText(/^email/i)).toHaveFocus();
+});
+
 it("rejects malformed success references without navigating or marking success", async () => {
   const navigate = vi.fn();
   render(<ContactForm gateway={{ submit: vi.fn().mockResolvedValue({ status: "success", reference: "CM-2030/AB" }) }} navigate={navigate} />);
@@ -67,9 +79,44 @@ it("rejects malformed success references without navigating or marking success",
   await user.click(screen.getByRole("button", { name: /send message/i }));
 
   expect(await screen.findByRole("alert")).toHaveTextContent(/could not confirm/i);
+  expect(screen.getByRole("alert")).not.toHaveTextContent(/not sent or stored/i);
   expect(navigate).not.toHaveBeenCalled();
   expect(sessionStorage.getItem("contact-success:CM-2030/AB")).toBeNull();
   expect(screen.getByLabelText(/^message/i)).toHaveValue("Please call about weekly service.");
+});
+
+it("keeps server-confirmed success visible when browser storage is blocked", async () => {
+  const navigate = vi.fn();
+  render(<ContactForm gateway={{ submit: vi.fn().mockResolvedValue({ status: "success", reference: "VC-20300612-A1B2C3D4" }) }} navigate={navigate} />);
+  const user = await completeForm();
+  vi.stubGlobal("sessionStorage", { setItem: () => { throw new Error("Storage blocked"); } });
+  try {
+    await user.click(screen.getByRole("button", { name: /send message/i }));
+    expect(await screen.findByRole("status")).toHaveTextContent(/message was received.*VC-20300612-A1B2C3D4/i);
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(navigate).not.toHaveBeenCalled();
+  } finally { vi.unstubAllGlobals(); }
+});
+
+it("prevents simultaneous submissions and reuses the token on an uncertain retry", async () => {
+  let rejectFirst!: (error: Error) => void;
+  const submit = vi.fn()
+    .mockImplementationOnce(() => new Promise((_, reject) => { rejectFirst = reject; }))
+    .mockResolvedValueOnce({ status: "success", reference: "VC-20300612-A1B2C3D4" });
+  const navigate = vi.fn();
+  render(<ContactForm gateway={{ submit }} navigate={navigate} />);
+  await completeForm();
+  const form = screen.getByRole("button", { name: /send message/i }).closest("form")!;
+  fireEvent.submit(form);
+  fireEvent.submit(form);
+  await waitFor(() => expect(submit).toHaveBeenCalledTimes(1));
+  expect(screen.getByRole("button", { name: /sending message/i })).toBeDisabled();
+  rejectFirst(new Error("Network disconnected"));
+  expect(await screen.findByRole("alert")).toHaveTextContent(/could not confirm/i);
+  fireEvent.submit(form);
+  await waitFor(() => expect(navigate).toHaveBeenCalled());
+  expect(submit).toHaveBeenCalledTimes(2);
+  expect(submit.mock.calls[1][0].submissionToken).toBe(submit.mock.calls[0][0].submissionToken);
 });
 
 async function completeFormAfterRender() {

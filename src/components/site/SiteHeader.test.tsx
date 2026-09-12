@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { render, screen, within } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { vi } from "vitest";
 
@@ -76,6 +76,31 @@ it("locks background scrolling while the mobile menu is open", async () => {
   expect(document.body.style.overflow).toBe("hidden");
   await user.keyboard("{Escape}");
   expect(document.body.style.overflow).toBe("");
+});
+
+it("closes the mobile menu and unlocks scrolling when rotating to desktop", async () => {
+  let onChange: ((event: { matches: boolean }) => void) | undefined;
+  const matchMedia = vi.fn(() => ({ matches: false, addEventListener: vi.fn((_name, listener) => { onChange = listener; }), removeEventListener: vi.fn() }));
+  vi.stubGlobal("matchMedia", matchMedia);
+  try {
+    render(<MobileNav settings={fallbackContent.settings} />);
+    await userEvent.setup().click(screen.getByRole("button", { name: /open navigation/i }));
+    expect(document.body.style.overflow).toBe("hidden");
+    act(() => onChange?.({ matches: true }));
+    expect(document.body.style.overflow).toBe("");
+    expect(screen.getByRole("button", { name: /open navigation/i })).toHaveAttribute("aria-expanded", "false");
+  } finally { vi.unstubAllGlobals(); }
+});
+
+it("closes an open menu when the current route changes outside a menu link", async () => {
+  const { rerender } = render(<MobileNav settings={fallbackContent.settings} />);
+  await userEvent.setup().click(screen.getByRole("button", { name: /open navigation/i }));
+  usePathname.mockReturnValue("/contact");
+  try {
+    rerender(<MobileNav settings={fallbackContent.settings} />);
+    expect(document.body.style.overflow).toBe("");
+    expect(screen.getByRole("button", { name: /open navigation/i })).toHaveAttribute("aria-expanded", "false");
+  } finally { usePathname.mockReturnValue("/services"); }
 });
 
 it("opens the mobile menu and returns focus to its toggle after Escape", async () => {

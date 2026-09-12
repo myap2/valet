@@ -1,8 +1,8 @@
 # Squarespace setup for Red Rock Valet
 
-Checked against official documentation on September 12, 2026.
+For the complete current setup order, use the [owner launch checklist](launch-checklist.md). This page is an additional DNS reference, checked against official documentation on September 12, 2026.
 
-`redrockvalet.com` currently serves the Squarespace Coming Soon page. The planned automated sender is `inquiries@redrockvalet.com`; inquiry notifications go to `redrockvalet.requests@gmail.com`. Email verification can happen now. Website launch still requires backend persistence fixes, a provisioned Supabase project, production configuration, and successful live form checks.
+`redrockvalet.com` currently serves the Squarespace Coming Soon page. The planned automated sender is `inquiries@redrockvalet.com`; inquiry notifications go to `redrockvalet.requests@gmail.com`. Email verification can happen now. Website launch still requires a provisioned Supabase project, production configuration, and successful live form checks. The request persistence fixes and migration are now included in the repository.
 
 To verify sending with Resend:
 

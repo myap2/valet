@@ -37,12 +37,12 @@ export const fallbackContent: SiteContent = {
   faqs: [
     { question: "How do I get in touch?", answer: `Call, email, or send a message on the contact page. ${COMPANY_NAME} prepares quotes after that conversation.`, sortOrder: 10 },
     { question: "What should I share about parking?", answer: "Include what you know about onsite, offsite, or unknown parking arrangements so we can plan staff and route logistics.", sortOrder: 20 },
-    { question: "Where can I find insurance or license details?", answer: `${COMPANY_NAME} maintains comprehensive commercial general liability and garagekeepers insurance. Certificates of insurance with venue named as additional insured are available upon booking.`, sortOrder: 30 },
-    { question: "How does tipping work?", answer: "Tipping can be handled directly by event guests, or hosts may arrange an all-inclusive gratuity so service is completely complimentary for attendees.", sortOrder: 40 },
-    { question: "How are keys handled?", answer: "Vehicle keys are tagged immediately with a serialized claim ticket and stored in a secure, lockable key podium monitored by our lead attendant.", sortOrder: 50 },
-    { question: "What event size can I request?", answer: `Share your expected vehicle and guest counts so ${COMPANY_NAME} can discuss your event needs. We accommodate everything from intimate dinner parties to multi-hundred-vehicle galas.`, sortOrder: 60 },
-    { question: "What is the cancellation policy?", answer: "Cancellations made at least 72 hours prior to your event date receive a full deposit refund. We work with hosts to accommodate weather-related rescheduling whenever possible.", sortOrder: 70 },
-    { question: "How is liability handled?", answer: "Attendants perform a documented pre-park visual intake. In the rare event of an incident, we complete an on-site report before vehicle departure and coordinate directly through our carrier.", sortOrder: 80 },
+    { question: "Where can I find insurance or license details?", answer: `Contact ${COMPANY_NAME} to discuss your venue's requirements and request current documentation before agreeing to service.`, sortOrder: 30 },
+    { question: "How does tipping work?", answer: "Ask about gratuity arrangements when discussing your event so the expectations for hosts and guests are clear before service.", sortOrder: 40 },
+    { question: "How are keys handled?", answer: "Ask us to walk through the proposed key handoff and vehicle return arrangements for your venue.", sortOrder: 50 },
+    { question: "What event size can I request?", answer: `Share your expected vehicle and guest counts so ${COMPANY_NAME} can confirm availability and discuss your event needs.`, sortOrder: 60 },
+    { question: "What is the cancellation policy?", answer: "Request the cancellation, deposit, and rescheduling terms with your quote and review them before agreeing to service.", sortOrder: 70 },
+    { question: "Does submitting a request book my event?", answer: "A request starts a conversation. Availability, pricing, and service arrangements must be confirmed separately.", sortOrder: 80 },
   ],
   serviceAreas: [
     { name: "Saint George, Utah", description: "Red rock communities around Saint George and nearby venue locations.", isPrimary: true, sortOrder: 10 },

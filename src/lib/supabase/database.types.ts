@@ -18,8 +18,24 @@ export type Database = {
     };
     Views: Record<string, never>;
     Functions: {
+      accept_contact_submission: {
+        Args: { p_idempotency_token: string; p_reference_code: string; p_customer_name: string; p_email: string; p_phone: string; p_message: string; p_company_email: Json; p_customer_email: Json };
+        Returns: { id: string; reference_code: string; duplicate: boolean }[];
+      };
       consume_form_rate_limit: {
         Args: { p_key: string; p_form_kind: string; p_limit: number; p_window_start: string };
+        Returns: boolean;
+      };
+      claim_contact_email_deliveries: {
+        Args: { p_submission_id?: string | null; p_limit?: number };
+        Returns: ClaimedContactDelivery[];
+      };
+      finish_contact_email_delivery: {
+        Args: { p_delivery_id: string; p_lease_token: string; p_status: "sent" | "retry" | "manual_review"; p_resend_message_id?: string | null; p_error_summary?: string | null };
+        Returns: boolean;
+      };
+      get_contact_submission_notification: {
+        Args: { p_submission_id: string };
         Returns: boolean;
       };
     };
@@ -40,7 +56,7 @@ type AuditColumns = { id: string; created_at: string; updated_at: string };
 export type LeadStatus = "new" | "contacted" | "quote_sent" | "follow_up" | "won" | "lost";
 export type ParkingLocation = "onsite" | "offsite" | "unknown";
 export type EngagementType = "one_time" | "recurring";
-export type EmailDeliveryStatus = "pending" | "sent" | "failed";
+export type EmailDeliveryStatus = "pending" | "processing" | "sent" | "manual_review";
 export type TrustItemKind = "insurance" | "license" | "certification" | "affiliation" | "safety" | "procedure";
 
 export type SiteSettingsRow = AuditColumns & {
@@ -62,6 +78,15 @@ export type QuoteRequestRow = AuditColumns & {
   special_instructions: string | null; status: LeadStatus;
 };
 export type QuoteAttachmentRow = AuditColumns & { quote_request_id: string; object_path: string; original_filename: string; mime_type: string; byte_size: number };
-export type ContactSubmissionRow = AuditColumns & { idempotency_token: string; reference_code: string; customer_name: string; email: string; phone: string | null; message: string; status: LeadStatus };
-export type EmailDeliveryRow = AuditColumns & { quote_request_id: string | null; contact_submission_id: string | null; idempotency_key: string; message_kind: string; recipient: string; resend_message_id: string | null; attempt_count: number; status: EmailDeliveryStatus; last_error_summary: string | null };
+export type ContactSubmissionRow = AuditColumns & { idempotency_token: string; reference_code: string; customer_name: string; email: string; phone: string; message: string; status: LeadStatus };
+export type EmailDeliveryRow = AuditColumns & {
+  contact_submission_id: string; recipient_kind: "company" | "customer"; recipient: string; email_payload: Json;
+  idempotency_key: string; resend_message_id: string | null; attempt_count: number; status: EmailDeliveryStatus;
+  last_error_summary: string | null; first_attempt_at: string | null; next_attempt_at: string;
+  lease_token: string | null; lease_expires_at: string | null;
+};
+export type ClaimedContactDelivery = {
+  id: string; lease_token: string; recipient_kind: "company" | "customer"; email_payload: Json;
+  idempotency_key: string; submission_id: string; attempt_count: number; first_attempt_at: string;
+};
 export type FormRateLimitRow = { request_key: string; form_kind: string; bucket_start: string; count: number; created_at: string; updated_at: string };

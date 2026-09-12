@@ -426,6 +426,9 @@
 @keyframes route-reveal { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 
 @media (max-width: 47.99rem) {
+  /* The form already contains its primary action. Give focused fields the
+     viewport instead of covering them with duplicate navigation actions. */
+  .marketing-page:has(.contact-form:focus-within) .mobile-actions { display: none; }
   .marketing-page :is(input, select, textarea, button, a[href]) {
     scroll-margin-top: 8rem;
     scroll-margin-bottom: 8.5rem;

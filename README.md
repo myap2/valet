@@ -1,10 +1,10 @@
-# Valet
+# Red Rock Valet
 
-Public, claim-ticket-inspired website for Red Rock Valet in Saint George, Utah. This branch is work in progress and is not ready to collect operational requests.
+Public website for valet service inquiries in Saint George, Utah. The contact form saves requests privately and queues an owner notification plus a customer confirmation. There is no online booking or payment flow.
 
-Repository: [github.com/myap2/valet](https://github.com/myap2/valet)
+**To launch:** follow the [owner launch checklist](docs/launch-checklist.md). Provider accounts, domain verification, production settings, and actual inbox tests are still required.
 
-## Run locally
+## Development
 
 Requires Node.js 22 or newer.
 
@@ -12,38 +12,33 @@ Requires Node.js 22 or newer.
 npm ci
 npm run dev
 npm run verify
-CI=true RESEND_API_KEY= SUPABASE_SERVICE_ROLE_KEY= SITE_LAUNCH_READY=false npm run test:e2e
+npm run test:e2e
 npm run release:check
 ```
 
-`npm run test:e2e` serves the production build produced by `npm run verify`; run the commands in that order when working locally.
+`verify` runs lint, TypeScript, unit/database tests, and a production build. Database behavior tests run against embedded PostgreSQL (PGlite), with no external database or credentials. `test:e2e` builds a separate `.next-e2e` preview on port 3100 with real provider credentials disabled; successful UI journeys mock the API, while a separate test checks the real unconfigured API fails. It never reuses a running local server.
 
-The browser tests call the real local API. The command above starts a dedicated test server with email delivery and private database writes disabled, even when `.env.local` contains credentials. Stop any existing server on port 3000 first. These tests verify the interface, not actual email receipt or durable storage.
+`release:check` loads production `.env*` files like Next.js and fails until launch configuration is complete. Launch-enabled builds use the same guard. Content approval and live delivery verification are explicit owner acknowledgments; the script does not contact providers or prove receipt.
 
-`release:check` is expected to fail without launch configuration. Its current implementation can incorrectly pass when only the launch flag and site URL are set; a passing result is not proof of readiness. The standalone script reads the shell environment and does not load `.env.local`.
+Keep secrets in ignored `.env.local` and the hosting dashboard. `.env.example` lists settings and contains no keys. Never use a `NEXT_PUBLIC_` prefix for secrets. Ordinary local development cannot submit live requests because the API requires Vercel's trusted client-IP header; use the deployed test procedure in the checklist for provider integration.
 
-## Public routes
+## Request flow
 
-- `/` — overview and service preview
-- `/services`, `/how-it-works`, `/about`, and `/privacy`
-- `/contact` — call, email, and a message form connected to `/api/contact-submissions`
-- `/contact/thank-you` — non-sensitive contact status route
+1. The API validates input and checks an atomic database rate limit using a hashed client IP.
+2. A single database transaction creates the request and two immutable email payloads. Concurrent retries of the same token return the saved reference; different data with that token is rejected.
+3. The receipt returns after storage commits; email processing starts after the response. Each email has its own delivery state, lease, and Resend API idempotency key. Success requires a saved request; an email delay does not discard it.
+4. The protected notification worker runs every ten minutes on Vercel production. Interrupted work is retried. Ambiguous deliveries older than 23 hours require review before any further send.
+
+Apply the [contact migration](supabase/migrations/202609120001_contact_request_delivery.sql) once to a fresh Supabase project. Request tables and RPCs are restricted to server access. Public content remains in [defaults](src/content/defaults.ts); the optional legacy public content backend is not needed for this launch.
+
+Resend sends from the verified company domain. Notifications and customer replies go to `redrockvalet.requests@gmail.com`; replies to company notifications go to the customer. `sent` in the database means Resend accepted the email, not guaranteed inbox delivery.
+
+## Routes
+
+- `/`, `/services`, `/how-it-works`, `/about`, `/privacy`
+- `/contact` and `/contact/thank-you`
+- `/api/contact-submissions` — public request endpoint
+- `/api/internal/retry-contact-notifications` — secret-protected scheduled worker
 - `/request-a-quote` redirects to `/contact`
 
-The App Router marketing layout owns the shared header, footer, mobile actions, and main landmark. Shared content loads from `src/content/`; safe fallback content is defined in [`src/content/defaults.ts`](src/content/defaults.ts).
-
-## Current request behavior
-
-The centralized defaults publish the owner-supplied phone number and Gmail inbox. The API validates submissions and attempts Supabase persistence and Resend notifications when configured. It currently can report success without saving a request, and failed email delivery is not reliably recoverable. Do not use this branch to collect operational leads until the findings in the [launch review](docs/launch-review-2026-09-12.md) are resolved. Quotes are prepared after a conversation; there is no public booking or payment flow.
-
-`.env.example` documents public and server environment settings. Keep real credentials in git-ignored `.env.local` for local development and in the production host's environment settings for deployment. Never put real keys in the tracked template or prefix server secrets with `NEXT_PUBLIC_`.
-
-Resend sends from a verified company domain, with notifications delivered to `redrockvalet.requests@gmail.com`. Customer confirmations reply to that inbox; company notifications reply to the submitting customer. The Gmail address is not a Resend sending domain.
-
-## Launch procedure
-
-The active branch contains the initial contact API and server integration, but no Supabase SQL migrations. Deferred schema work exists on the **local-only** `backend-scaffold-wip` branch and must be reviewed before reuse; a fresh clone does not include it.
-
-Before launch, fix request acceptance and notification recovery, provision the private database schema and shared rate limiting, validate business claims, resolve mobile defects, configure the verified sender, and test actual receipt and persistence. Build with the final `NEXT_PUBLIC_SITE_URL` and set `SITE_LAUNCH_READY=true` only after completing those checks. The current launch guard still needs repair.
-
-Use the [launch review](docs/launch-review-2026-09-12.md) for the prioritized remaining work and the [Squarespace setup guide](docs/squarespace-setup.md) for email verification and the later website domain cutover. Squarespace can manage the domain while a Next.js-compatible host runs this application.
+The [original launch audit](docs/launch-review-2026-09-12.md) is historical. Use the owner checklist for current launch actions.

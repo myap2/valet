@@ -1,112 +1,54 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { getEmailEnv, getOptionalPublicServerEnv, getPrivateDatabaseEnv, getPublicServerEnv } from "./env";
 
-const envKeys = [
-  "NEXT_PUBLIC_SITE_URL",
-  "NEXT_PUBLIC_SUPABASE_URL",
-  "NEXT_PUBLIC_SUPABASE_ANON_KEY",
-  "SUPABASE_SERVICE_ROLE_KEY",
-  "RESEND_API_KEY",
-  "RESEND_FROM_EMAIL",
-  "COMPANY_NOTIFICATION_EMAIL",
-  "RATE_LIMIT_SECRET",
-  "SITE_LAUNCH_READY",
-] as const;
-
-const originalEnvironment = Object.fromEntries(envKeys.map((key) => [key, process.env[key]]));
-
-function restoreEnvironment() {
-  for (const key of envKeys) {
-    const value = originalEnvironment[key];
-    if (value === undefined) {
-      delete process.env[key];
-    } else {
-      process.env[key] = value;
-    }
-  }
-}
-
-async function loadEnvModule() {
-  vi.resetModules();
-  return import("./env");
-}
-
-describe("server environment", () => {
-  afterEach(() => {
-    restoreEnvironment();
-    vi.resetModules();
+describe("environment boundaries", () => {
+  beforeEach(() => {
+    for (const key of ["NEXT_PUBLIC_SITE_URL", "NEXT_PUBLIC_SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_ANON_KEY", "SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY", "RESEND_API_KEY", "RESEND_FROM_EMAIL", "COMPANY_NOTIFICATION_EMAIL"]) vi.stubEnv(key, "");
   });
+  afterEach(() => vi.unstubAllEnvs());
 
-  it("does not require secrets until the server environment is requested", async () => {
-    delete process.env.SUPABASE_SERVICE_ROLE_KEY;
-
-    await expect(loadEnvModule()).resolves.toBeDefined();
-  });
-
-  it("keeps the required public environment parser strict", async () => {
-    delete process.env.NEXT_PUBLIC_SITE_URL;
-    delete process.env.NEXT_PUBLIC_SUPABASE_URL;
-    delete process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-
-    const { getPublicServerEnv } = await loadEnvModule();
-
-    expect(() => getPublicServerEnv()).toThrow(/NEXT_PUBLIC_SITE_URL/i);
-  });
-
-  it("treats an entirely absent public environment as optional", async () => {
-    delete process.env.NEXT_PUBLIC_SITE_URL;
-    delete process.env.NEXT_PUBLIC_SUPABASE_URL;
-    delete process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-
-    const { getOptionalPublicServerEnv } = await loadEnvModule();
-
+  it("allows local content when only the public site URL is set", () => {
+    vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://redrockvalet.com");
     expect(getOptionalPublicServerEnv()).toBeUndefined();
   });
-
-  it("rejects partial public environment configuration", async () => {
-    process.env.NEXT_PUBLIC_SITE_URL = "https://valet.example";
-    delete process.env.NEXT_PUBLIC_SUPABASE_URL;
-    delete process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-
-    const { getOptionalPublicServerEnv } = await loadEnvModule();
-
-    expect(() => getOptionalPublicServerEnv()).toThrow(/NEXT_PUBLIC_SUPABASE_URL/i);
+  it("does not enable remote content when only a private database is configured", () => {
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://project.supabase.co");
+    vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "private-database-key");
+    expect(getOptionalPublicServerEnv()).toBeUndefined();
   });
-
-  it("returns the configured public and server Supabase credentials", async () => {
-    process.env.NEXT_PUBLIC_SITE_URL = "https://valet.example";
-    process.env.NEXT_PUBLIC_SUPABASE_URL = "https://project.supabase.co";
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = "anon-key";
-    process.env.SUPABASE_SERVICE_ROLE_KEY = "service-role-key";
-    process.env.RESEND_API_KEY = "resend-key";
-    process.env.RESEND_FROM_EMAIL = "Valet <hello@valet.example>";
-    process.env.COMPANY_NOTIFICATION_EMAIL = "ops@valet.example";
-    process.env.RATE_LIMIT_SECRET = "rate-limit-secret";
-    process.env.SITE_LAUNCH_READY = "false";
-
-    const { getServerEnv } = await loadEnvModule();
-
-    expect(getServerEnv()).toMatchObject({
-      siteUrl: "https://valet.example",
-      supabaseUrl: "https://project.supabase.co",
-      supabaseAnonKey: "anon-key",
-      supabaseServiceRoleKey: "service-role-key",
-      siteLaunchReady: false,
-    });
+  it("rejects incomplete explicitly enabled remote content", () => {
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY", "public-key");
+    expect(() => getOptionalPublicServerEnv()).toThrow();
+    expect(() => getPublicServerEnv()).toThrow();
   });
-
-  it("rejects a missing service-role key when private access is requested", async () => {
-    process.env.NEXT_PUBLIC_SITE_URL = "https://valet.example";
-    process.env.NEXT_PUBLIC_SUPABASE_URL = "https://project.supabase.co";
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = "anon-key";
-    delete process.env.SUPABASE_SERVICE_ROLE_KEY;
-    process.env.RESEND_API_KEY = "resend-key";
-    process.env.RESEND_FROM_EMAIL = "Valet <hello@valet.example>";
-    process.env.COMPANY_NOTIFICATION_EMAIL = "ops@valet.example";
-    process.env.RATE_LIMIT_SECRET = "rate-limit-secret";
-    process.env.SITE_LAUNCH_READY = "false";
-
-    const { getServerEnv } = await loadEnvModule();
-
-    expect(() => getServerEnv()).toThrow(/SUPABASE_SERVICE_ROLE_KEY/i);
+  it("loads public content credentials without any private secrets", () => {
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://project.supabase.co");
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY", "public-key");
+    expect(getPublicServerEnv()).toMatchObject({ supabaseUrl: "https://project.supabase.co", supabaseAnonKey: "public-key" });
+  });
+  it("loads private database independently of mail and public content", () => {
+    vi.stubEnv("SUPABASE_URL", "https://private.supabase.co");
+    vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "private-database-key");
+    expect(getPrivateDatabaseEnv()).toEqual({ supabaseUrl: "https://private.supabase.co", supabaseServiceRoleKey: "private-database-key" });
+    expect(() => getEmailEnv()).toThrow();
+  });
+  it("supports the existing database URL but prefers the private name", () => {
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://old.supabase.co");
+    vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "private-database-key");
+    expect(getPrivateDatabaseEnv().supabaseUrl).toBe("https://old.supabase.co");
+    vi.stubEnv("SUPABASE_URL", "https://new.supabase.co");
+    expect(getPrivateDatabaseEnv().supabaseUrl).toBe("https://new.supabase.co");
+  });
+  it("rejects private access without a service-role key", () => {
+    vi.stubEnv("SUPABASE_URL", "https://private.supabase.co");
+    expect(() => getPrivateDatabaseEnv()).toThrow(/SUPABASE_SERVICE_ROLE_KEY/);
+  });
+  it("loads mail independently and supports a display name in the sender", () => {
+    vi.stubEnv("RESEND_API_KEY", "re_unit_test_only");
+    vi.stubEnv("RESEND_FROM_EMAIL", "Red Rock Valet <inquiries@redrockvalet.com>");
+    vi.stubEnv("COMPANY_NOTIFICATION_EMAIL", "redrockvalet.requests@gmail.com");
+    expect(getEmailEnv()).toMatchObject({ companyNotificationEmail: "redrockvalet.requests@gmail.com" });
+    vi.stubEnv("RESEND_FROM_EMAIL", "invalid sender");
+    expect(() => getEmailEnv()).toThrow(/RESEND_FROM_EMAIL/);
   });
 });

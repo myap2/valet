@@ -1,69 +1,87 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 
+const { submitContact, afterResponse, processNotifications } = vi.hoisted(() => ({ submitContact: vi.fn(), afterResponse: vi.fn(), processNotifications: vi.fn() }));
+vi.mock("next/server", async (importOriginal) => ({ ...await importOriginal<typeof import("next/server")>(), after: afterResponse }));
+vi.mock("../../../features/contact/notifications.server", () => ({ processContactNotifications: processNotifications }));
+vi.mock("../../../features/contact/service.server", () => ({ submitContact }));
 import { POST } from "./route";
 
-vi.mock("../../../features/contact/service.server", () => ({
-
-  submitContact: vi.fn(async (input: { name?: string; honeypot?: string }) => {
-    if (input.honeypot) {
-      return { ok: false, kind: "invalid", fieldErrors: { honeypot: "Invalid" } };
-    }
-    if (!input.name) {
-      return { ok: false, kind: "invalid", fieldErrors: { name: "Enter your name." } };
-    }
-    if (input.name === "Rate Limited") {
-      return { ok: false, kind: "rate_limited" };
-    }
-    return { ok: true, referenceCode: "VC-20261015-XYZ12345" };
-  }),
-}));
+function request(body: unknown = { name: "Jane Doe" }, headers: Record<string, string> = {}) {
+  return new NextRequest("http://localhost/api/contact-submissions", { method: "POST", headers: { "Content-Type": "application/json", "x-vercel-forwarded-for": "203.0.113.10", ...headers }, body: JSON.stringify(body) });
+}
+beforeEach(() => { vi.stubEnv("VERCEL", "1"); submitContact.mockResolvedValue({ ok: true, referenceCode: "VC-20261015-XYZ12345", submissionId: "ae267c82-6822-4650-bc51-359ebef49cc2" }); });
+afterEach(() => { vi.unstubAllEnvs(); vi.resetAllMocks(); });
 
 describe("POST /api/contact-submissions", () => {
-  it("returns 200 with reference on successful submission", async () => {
-    const request = new NextRequest("http://localhost:3000/api/contact-submissions", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        submissionToken: "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d",
-        name: "Jane Doe",
-        email: "jane@example.com",
-        phone: "(435) 555-0100",
-        message: "Valet inquiry for wedding.",
-        honeypot: "",
-      }),
-    });
-
-    const response = await POST(request);
-    const data = await response.json();
-
+  it("returns the durable reference on success", async () => {
+    const response = await POST(request());
     expect(response.status).toBe(200);
-    expect(data).toEqual({ status: "success", reference: "VC-20261015-XYZ12345" });
+    expect(await response.json()).toEqual({ status: "success", reference: "VC-20261015-XYZ12345" });
   });
 
-  it("returns 400 when submission is invalid", async () => {
-    const request = new NextRequest("http://localhost:3000/api/contact-submissions", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name: "" }),
-    });
-
-    const response = await POST(request);
-    const data = await response.json();
-
-    expect(response.status).toBe(400);
-    expect(data.status).toBe("validation_error");
-    expect(data.fieldErrors.name).toBe("Enter your name.");
+  it("returns the receipt before background delivery and does not expose the database ID", async () => {
+    processNotifications.mockImplementation(() => new Promise(() => {}));
+    const response = await POST(request());
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ status: "success", reference: "VC-20261015-XYZ12345" });
+    expect(processNotifications).not.toHaveBeenCalled();
+    expect(afterResponse).toHaveBeenCalledOnce();
+    const callback = afterResponse.mock.calls[0][0] as () => Promise<void>;
+    void callback();
+    expect(processNotifications).toHaveBeenCalledWith("ae267c82-6822-4650-bc51-359ebef49cc2", 2);
   });
 
-  it("returns 429 when rate limit is exceeded", async () => {
-    const request = new NextRequest("http://localhost:3000/api/contact-submissions", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name: "Rate Limited" }),
-    });
+  it("leaves cron recovery available if immediate background scheduling fails", async () => {
+    afterResponse.mockImplementationOnce(() => { throw new Error("runtime callback unavailable"); });
+    expect((await POST(request())).status).toBe(200);
+  });
 
-    const response = await POST(request);
-    expect(response.status).toBe(429);
+  it("contains a background delivery error without exposing customer data", async () => {
+    processNotifications.mockRejectedValue(new Error("private customer contents"));
+    expect((await POST(request())).status).toBe(200);
+    const callback = afterResponse.mock.calls[0][0] as () => Promise<void>;
+    await expect(callback()).resolves.toBeUndefined();
+  });
+
+  it("uses only the hosting platform IP header", async () => {
+    await POST(request(undefined, { "x-forwarded-for": "192.0.2.99", "x-real-ip": "192.0.2.100" }));
+    expect(submitContact).toHaveBeenCalledWith({ name: "Jane Doe" }, { clientIp: "203.0.113.10" });
+  });
+
+  it.each(["", "203.0.113.1, 203.0.113.2", "spoofed"])("fails closed for an invalid trusted address (%s)", async (ip) => {
+    expect((await POST(request(undefined, { "x-vercel-forwarded-for": ip }))).status).toBe(503);
+    expect(submitContact).not.toHaveBeenCalled();
+  });
+
+  it("does not trust forwarded headers on an unconfigured hosting platform", async () => {
+    vi.stubEnv("VERCEL", "");
+    expect((await POST(request())).status).toBe(503);
+    expect(submitContact).not.toHaveBeenCalled();
+  });
+
+  it("returns validation and rate-limit outcomes", async () => {
+    submitContact.mockResolvedValueOnce({ ok: false, kind: "invalid", fieldErrors: { name: "Enter your name." } });
+    const invalid = await POST(request());
+    expect(invalid.status).toBe(400);
+    expect((await invalid.json()).fieldErrors.name).toBe("Enter your name.");
+    submitContact.mockResolvedValueOnce({ ok: false, kind: "rate_limited" });
+    const limited = await POST(request());
+    expect(limited.status).toBe(429);
+    expect(limited.headers.get("retry-after")).toBe("3600");
+  });
+
+  it("does not echo thrown provider errors or claim that a request was not stored", async () => {
+    submitContact.mockRejectedValue(new Error("private customer contents"));
+    const response = await POST(request());
+    expect(response.status).toBe(503);
+    const body = await response.text();
+    expect(body).not.toContain("private customer contents");
+    expect(body).not.toContain("not stored");
+  });
+
+  it("bounds request body size even without content-length", async () => {
+    expect((await POST(request({ message: "x".repeat(33_000) }))).status).toBe(413);
+    expect(submitContact).not.toHaveBeenCalled();
   });
 });
