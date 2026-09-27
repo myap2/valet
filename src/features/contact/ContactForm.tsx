@@ -115,7 +115,7 @@ export function ContactForm({ gateway = httpContactGateway, navigate = (href) =>
             <FormField id="contact-phone" label="Phone" required error={errors.phone?.message}>
               <input {...field("phone")} {...register("phone")} required type="tel" autoComplete="tel" />
             </FormField>
-            <FormField id="contact-message" label="Message" help="Tell us what you need help planning." required error={errors.message?.message}>
+            <FormField id="contact-message" label="Message" help="Include your event date, venue or address, service hours, and estimated guest or vehicle count. Share any parking details you already know." required error={errors.message?.message}>
               <textarea className="resize-none" {...field("message", true)} {...register("message")} required rows={3} />
             </FormField>
             <div className="contact-honeypot" aria-hidden="true">
