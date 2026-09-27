@@ -15,7 +15,7 @@ export default async function HowItWorksPage() {
   return (
     <>
       <section className="page-intro site-shell">
-        <SectionHeading as="h1" eyebrow="Arrival path" title="A shared plan for arrival, handoff, and return">
+        <SectionHeading as="h1" eyebrow="The guest experience" title="How our valet service works">
           <p>{content.settings.processIntro}</p>
         </SectionHeading>
       </section>
@@ -24,18 +24,18 @@ export default async function HowItWorksPage() {
       </div>
       {content.processSteps.length > 0 ? <section className="content-section site-shell"><ArrivalPath steps={content.processSteps} headingLevel={2} /></section> : null}
       <section className="content-section site-shell procedure-section">
-        <SectionHeading eyebrow="Key handling" title="Confirm the handoff details before service">
-          <p>When you call or send a message, describe the parking arrangement, retrieval flow, and contacts available at the location. The service plan can then reflect the details you provide.</p>
+        <SectionHeading eyebrow="Before your event" title="Choose the drop-off and parking locations">
+          <p>Tell us where your event is taking place and what parking is available. We’ll review the drop-off point, parking area, and vehicle pickup location with you before confirming service.</p>
         </SectionHeading>
-        <SectionHeading eyebrow="Incident reporting" title="Record details promptly">
-          <p>If an incident occurs, document the known condition and contact details promptly. {content.settings.companyName} can review the report and determine the next conversation with the venue.</p>
+        <SectionHeading eyebrow="Service hours" title="Plan for both arrivals and departures">
+          <p>Include the time guests are expected to arrive and when they are likely to leave. For recurring service, share the days and hours you need attendants at your venue.</p>
         </SectionHeading>
       </section>
       {content.faqs.length > 0 ? <section id="faq" className="content-section site-shell" aria-labelledby="faq-heading">
         <SectionHeading id="faq-heading" eyebrow="Questions" title="Common questions" />
         <FaqList faqs={content.faqs} />
       </section> : null}
-      <div className="site-shell"><CallToAction settings={content.settings} title="Start with the arrival details" /></div>
+      <div className="site-shell"><CallToAction settings={content.settings} title="Tell us where and when you need valet parking" /></div>
     </>
   );
 }
