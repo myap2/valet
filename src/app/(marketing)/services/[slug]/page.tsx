@@ -46,12 +46,12 @@ export default async function ServicePage({ params }: ServicePageProps) {
         </header>
         <p>{service.description}</p>
         <section aria-labelledby="service-planning-title">
-          <h2 id="service-planning-title">Plan your arrival</h2>
-          <p>{settings.primaryServiceAreaSummary}. Share your location, timing, and parking needs so we can discuss availability.</p>
+          <h2 id="service-planning-title">Request a quote for your location</h2>
+          <p>We serve {settings.primaryServiceAreaSummary}. Include your date, venue or address, service hours, and estimated vehicle count in your request. If you know where vehicles can be parked, share that too.</p>
           <Link className="text-link" href="/how-it-works">How valet parking works</Link>
         </section>
       </article>
-      <div className="site-shell"><CallToAction settings={settings} title="Discuss your valet service" /></div>
+      <div className="site-shell"><CallToAction settings={settings} title="Request valet service for your event or venue" /></div>
     </>
   );
 }
