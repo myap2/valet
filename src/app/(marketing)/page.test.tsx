@@ -2,7 +2,6 @@ import { render, screen } from "@testing-library/react";
 import { vi } from "vitest";
 import { fallbackContent } from "../../content/defaults";
 import { ArrivalPath } from "../../components/marketing/ArrivalPath";
-import { ArrivalTicket } from "../../components/marketing/ArrivalTicket";
 import { SectionHeading } from "../../components/marketing/SectionHeading";
 
 const { contentLoader } = vi.hoisted(() => ({ contentLoader: vi.fn(async () => fallbackContent) }));
@@ -31,10 +30,9 @@ it("renders the homepage conversion sections and contact actions", async () => {
   }
 
   expect(screen.getAllByRole("link", { name: /^contact us$/i }).length).toBeGreaterThan(0);
-  expect(screen.getByRole("article", { name: /valet claim ticket/i })).toBeInTheDocument();
 });
 
-it("makes professional valet parking unmistakable in the first viewport and claim ticket", async () => {
+it("makes professional valet parking unmistakable in the homepage introduction", async () => {
   render(await HomePage());
 
   expect(screen.getByText(/^professional valet parking$/i)).toBeInTheDocument();
@@ -44,11 +42,6 @@ it("makes professional valet parking unmistakable in the first viewport and clai
   expect(screen.getByRole("heading", { name: /valet parking services/i })).toBeInTheDocument();
   expect(screen.getByRole("heading", { name: /how valet parking works/i })).toBeInTheDocument();
 
-  const ticket = screen.getByRole("article", { name: /valet claim ticket/i });
-  expect(ticket.querySelector("img")).toBeNull();
-  expect(ticket).toHaveTextContent(/car drop-off/i);
-  expect(ticket).toHaveTextContent(/key handoff/i);
-  expect(ticket).toHaveTextContent(/vehicle return/i);
   expect(screen.getByRole("img", { name: /valet attendant welcomes a guest/i })).toBeInTheDocument();
 });
 
@@ -114,13 +107,6 @@ it("does not reserve a homepage proof wrapper for an empty published payload", a
 
   expect(container.querySelector(".proof-section")).toBeNull();
   expect([...container.querySelectorAll(".site-shell")].some((shell) => shell.childElementCount === 0)).toBe(false);
-});
-
-it("prints the valet route on the claim ticket", () => {
-  render(<ArrivalTicket settings={fallbackContent.settings} />);
-
-  expect(screen.getByText(/^route$/i)).toBeInTheDocument();
-  expect(screen.getByText(/car drop-off/i)).toBeInTheDocument();
 });
 
 it("renders a real contact form as the public conversion", async () => {
