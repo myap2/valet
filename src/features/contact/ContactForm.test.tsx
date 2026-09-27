@@ -123,3 +123,39 @@ async function completeFormAfterRender() {
   render(<ContactForm gateway={unavailableContactGateway} />);
   return completeForm();
 }
+
+it("preserves an uncertain request unchanged until retry recovers its receipt", async () => {
+  const submit = vi.fn()
+    .mockResolvedValueOnce({ status: "unavailable", message: "We could not confirm receipt." })
+    .mockResolvedValueOnce({ status: "success", reference: "VC-20300612-A1B2C3D4" });
+  const navigate = vi.fn();
+  render(<ContactForm gateway={{ submit }} navigate={navigate} />);
+  const user = await completeForm();
+  await user.click(screen.getByRole("button", { name: /send message/i }));
+  expect(await screen.findByRole("alert")).toHaveTextContent(/could not confirm/i);
+  expect(screen.getByLabelText(/^message/i)).toHaveAttribute("readonly");
+  expect(screen.getByRole("status")).toHaveTextContent(/original details/i);
+  await user.type(screen.getByLabelText(/^message/i), " Changed plans.");
+  expect(screen.getByLabelText(/^message/i)).toHaveValue("Please call about weekly service.");
+  await user.click(screen.getByRole("button", { name: /send message/i }));
+  await waitFor(() => expect(navigate).toHaveBeenCalledWith("/contact/thank-you?reference=VC-20300612-A1B2C3D4"));
+  expect(submit).toHaveBeenCalledTimes(2);
+  expect(submit.mock.calls[1][0]).toEqual(submit.mock.calls[0][0]);
+});
+
+it("allows corrections after a definitive server validation rejection", async () => {
+  const submit = vi.fn()
+    .mockResolvedValueOnce({ status: "validation_error", fieldErrors: { email: "Check this email address." }, message: "Please review your email." })
+    .mockResolvedValueOnce({ status: "success", reference: "VC-20300612-A1B2C3D4" });
+  const navigate = vi.fn();
+  render(<ContactForm gateway={{ submit }} navigate={navigate} />);
+  const user = await completeForm();
+  await user.click(screen.getByRole("button", { name: /send message/i }));
+  await screen.findByText("Check this email address.", { selector: "p" });
+  expect(screen.getByLabelText(/^email/i)).not.toHaveAttribute("readonly");
+  await user.clear(screen.getByLabelText(/^email/i));
+  await user.type(screen.getByLabelText(/^email/i), "corrected@example.com");
+  await user.click(screen.getByRole("button", { name: /send message/i }));
+  await waitFor(() => expect(navigate).toHaveBeenCalled());
+  expect(submit.mock.calls[1][0].email).toBe("corrected@example.com");
+});

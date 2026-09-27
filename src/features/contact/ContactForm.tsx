@@ -26,6 +26,7 @@ export function ContactForm({ gateway = httpContactGateway, navigate = (href) =>
   const [submissionToken] = useState(createToken);
   const [status, setStatus] = useState<string>();
   const [acceptedReference, setAcceptedReference] = useState<string>();
+  const [pendingInput, setPendingInput] = useState<ContactSubmissionInput>();
   const requestState = useRef<"idle" | "pending" | "accepted">("idle");
   const form = useForm<ContactSubmissionInput>({
     resolver: zodResolver(contactSubmissionSchema),
@@ -44,9 +45,13 @@ export function ContactForm({ gateway = httpContactGateway, navigate = (href) =>
 
   const valid = async (input: ContactSubmissionInput) => {
     setStatus(undefined);
+    // An interrupted response may hide a committed request. Retry its exact
+    // payload/token rather than pairing edited details with the original token.
+    const attempt = pendingInput ?? { ...input, name: input.name.trim(), email: input.email.trim(), phone: input.phone.trim(), message: input.message.trim() };
+    setPendingInput(attempt);
     let result;
     try {
-      result = await gateway.submit({ ...input, name: input.name.trim(), email: input.email.trim(), phone: input.phone.trim(), message: input.message.trim() });
+      result = await gateway.submit(attempt);
     } catch {
       setStatus(uncertainMessage);
       return;
@@ -70,6 +75,7 @@ export function ContactForm({ gateway = httpContactGateway, navigate = (href) =>
       return;
     }
     if (result.status === "validation_error") {
+      setPendingInput(undefined);
       Object.entries(result.fieldErrors).forEach(([name, message]) => {
         if (message && names.includes(name as keyof ContactSubmissionInput)) setError(name as keyof ContactSubmissionInput, { message });
       });
@@ -87,7 +93,7 @@ export function ContactForm({ gateway = httpContactGateway, navigate = (href) =>
   };
   const field = (name: keyof ContactSubmissionInput, help = false) => ({
     id: `contact-${name}`,
-    readOnly: isSubmitting,
+    readOnly: isSubmitting || Boolean(pendingInput),
     "aria-invalid": errors[name] ? true : undefined,
     "aria-describedby": `${help ? `contact-${name}-help ` : ""}contact-${name}-error`,
   });
@@ -117,6 +123,9 @@ export function ContactForm({ gateway = httpContactGateway, navigate = (href) =>
               <input id="contact-honeypot" tabIndex={-1} autoComplete="off" {...register("honeypot")} />
             </div>
             {status ? <InlineStatus tone="error">{status}</InlineStatus> : null}
+            {pendingInput && !isSubmitting ? (
+              <InlineStatus>Your original details are preserved while receipt is unconfirmed. Send again to check the same message without creating a duplicate. To change these details, use Call above.</InlineStatus>
+            ) : null}
             <button className="button button--solid button--brand" type="submit" disabled={isSubmitting} aria-busy={isSubmitting || undefined}>
               <span>{isSubmitting ? "Sending message" : "Send message"}</span>
             </button>

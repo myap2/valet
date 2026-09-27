@@ -94,6 +94,8 @@ Navigation is text-led and direct. The future claim ticket makes ordered process
 
 Quote and contact forms own validation and use `noValidate`; native Select/Listbox, Date, and Time pickers are intentionally platform-owned for this public mobile flow. Shared `FormField`, `FormErrorSummary`, `InlineStatus`, and `Dialog` components own labels, errors, feedback, and discard confirmation. Contact submission waits for server acceptance, blocks duplicate activation, and keeps the same submission token for retries after uncertain responses. A confirmed message retains an inline reference if browser storage or confirmation-page navigation is unavailable. Scrollbar styling is global.
 
+After an uncertain submission, contact fields remain read-only and retries use the original details and token until receipt is confirmed. The form explains this recovery state and points to Call for corrections. A definitive server validation rejection allows editing again.
+
 The mobile Contact/Call action bar is hidden while the contact form has focus, leaving the field and Send message control clear when the software keyboard is open. It returns when focus leaves the form. Mobile navigation is a non-modal disclosure: Escape closes it and restores toggle focus; route changes and the 48rem desktop breakpoint close it and release its scroll lock.
 
 ### Iconography
