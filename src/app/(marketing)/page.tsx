@@ -11,7 +11,7 @@ import { ServiceCard } from "../../components/marketing/ServiceCard";
 import { getPublishedContact } from "../../components/site/contact";
 import { fallbackContent } from "../../content/defaults";
 import { loadSiteContent } from "../../content/load.server";
-import { saintGeorgeRedRockPhoto, valetParkingPhoto } from "../../content/media";
+import { valetParkingPhoto } from "../../content/media";
 import { marketingMetadata } from "../route-metadata";
 
 export const metadata: Metadata = marketingMetadata("/", "Professional valet parking for events and venues");
@@ -73,7 +73,6 @@ export default async function HomePage() {
           <SectionHeading id="area-heading" eyebrow="Coverage" title="Service area">
             <p>{settings.primaryServiceAreaSummary}. Out-of-area requests are still welcome for review.</p>
           </SectionHeading>
-          <MarketingPhoto {...saintGeorgeRedRockPhoto} />
           <ul className="service-area-list">
             {content.serviceAreas.map((area) => <li key={`${area.sortOrder}-${area.name}`}><strong>{area.name}</strong>{area.description ? <span>{area.description}</span> : null}</li>)}
           </ul>
