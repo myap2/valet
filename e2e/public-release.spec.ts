@@ -187,6 +187,8 @@ test("public metadata uses the current route while preview and status pages rema
   await expect(page).toHaveTitle("Contact | Red Rock Valet");
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", `${localOrigin}/contact`);
   await expect(page.locator('meta[property="og:url"]')).toHaveAttribute("content", `${localOrigin}/contact`);
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", `${localOrigin}/opengraph-image.png`);
+  await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute("content", "summary_large_image");
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex, nofollow");
 
   await page.goto("/contact/thank-you");

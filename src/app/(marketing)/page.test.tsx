@@ -38,7 +38,7 @@ it("makes professional valet parking unmistakable in the first viewport and clai
   render(await HomePage());
 
   expect(screen.getByText(/^professional valet parking$/i)).toBeInTheDocument();
-  expect(screen.getByRole("heading", { level: 1, name: /professional valet parking for events and venues/i })).toBeInTheDocument();
+  expect(screen.getByRole("heading", { level: 1, name: /professional valet parking in saint george/i })).toBeInTheDocument();
   expect(screen.getByText(/park and return guest vehicles/i)).toBeInTheDocument();
   expect(screen.getAllByRole("link", { name: /^contact us$/i }).length).toBeGreaterThan(0);
   expect(screen.getByRole("heading", { name: /valet parking services/i })).toBeInTheDocument();

@@ -26,7 +26,7 @@ export default async function AboutPage() {
         <ul>
           <li>Start with the venue details that affect arrival and retrieval.</li>
           <li>Keep the guest handoff and parking plan understandable for the people on site.</li>
-          <li>Use published information only when it is ready for public review.</li>
+          <li>Confirm availability, pricing, and service arrangements with you before an event is booked.</li>
         </ul>
       </section>
       <div className="site-shell"><ProofSection proof={content.proof} /></div>

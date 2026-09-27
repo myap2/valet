@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#F4EBD8"/>
+  <rect x="48" y="48" width="1104" height="534" rx="12" fill="#FFFCF5" stroke="#102224" stroke-width="2"/>
+  <path d="M48 151h1104M48 482h1104" fill="none" stroke="#102224" stroke-opacity=".4" stroke-dasharray="5 6"/>
+  <rect x="84" y="80" width="40" height="40" fill="#102224"/>
+  <text x="104" y="108" fill="#FFFCF5" font-family="Arial, sans-serif" font-size="25" font-weight="700" text-anchor="middle">R</text>
+  <text x="144" y="109" fill="#102224" font-family="Arial, sans-serif" font-size="30" font-weight="700">Red Rock Valet</text>
+  <text x="1108" y="106" fill="#2848C8" font-family="monospace" font-size="19" text-anchor="end">SAINT GEORGE, UTAH</text>
+  <g fill="#102224" font-family="Arial, sans-serif" font-size="78" font-weight="700" letter-spacing="-3">
+    <text x="84" y="267">Your guests arrive.</text>
+    <text x="84" y="358">We take it from here.</text>
+  </g>
+  <text x="88" y="427" fill="#102224" font-family="Arial, sans-serif" font-size="27">Valet parking for weddings, events, and local venues.</text>
+  <circle cx="48" cy="482" r="12" fill="#F4EBD8" stroke="#102224" stroke-width="2"/>
+  <circle cx="1152" cy="482" r="12" fill="#F4EBD8" stroke="#102224" stroke-width="2"/>
+  <text x="84" y="541" fill="#2848C8" font-family="monospace" font-size="23">REDROCKVALET.COM</text>
+  <text x="1108" y="541" fill="#102224" font-family="Arial, sans-serif" font-size="25" text-anchor="end">Discuss your event · Request a quote</text>
+</svg>
