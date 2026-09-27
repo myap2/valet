@@ -139,7 +139,7 @@ it("creates live Call and Email links only for published contact settings", () =
   };
 
   const { rerender } = render(<CallToAction settings={publishedSettings} title="Plan the arrival handoff" />);
-  expect(screen.getByRole("link", { name: /^contact$/i })).toHaveAttribute("href", "/contact");
+  expect(screen.getByRole("link", { name: /^request a quote$/i })).toHaveAttribute("href", "/contact");
   expect(screen.getByRole("link", { name: /^call$/i })).toHaveAttribute("href", "tel:+13035550111");
   expect(screen.getByRole("link", { name: /^email$/i })).toHaveAttribute("href", "mailto:arrivals@example.org");
 
@@ -165,7 +165,7 @@ it("keeps a long short name accessible without changing the visible toggle targe
 it("labels unavailable mobile call action with setup guidance instead of a false link", () => {
   render(<MobileActions settings={{ ...fallbackContent.settings, isPlaceholderBranding: true }} />);
 
-  expect(screen.getByRole("link", { name: /^contact$/i })).toHaveAttribute("href", "/contact");
+  expect(screen.getByRole("link", { name: /^request a quote$/i })).toHaveAttribute("href", "/contact");
   expect(screen.getByText(/^call$/i)).not.toHaveAttribute("href");
   const guidance = screen.getByRole("status");
   expect(guidance).toHaveTextContent(/contact setup needed/i);
@@ -175,6 +175,6 @@ it("labels unavailable mobile call action with setup guidance instead of a false
 it("creates a live call action when published contact is available", () => {
   render(<MobileActions settings={fallbackContent.settings} />);
 
-  expect(screen.getByRole("link", { name: /^contact$/i })).toHaveAttribute("href", "/contact");
+  expect(screen.getByRole("link", { name: /^request a quote$/i })).toHaveAttribute("href", "/contact");
   expect(screen.getByRole("link", { name: /^call$/i })).toHaveAttribute("href", `tel:${fallbackContent.settings.phoneE164}`);
 });

@@ -14,9 +14,9 @@ export default async function ContactPage() {
   return (
     <section className="contact-page site-shell">
       <header className="contact-page__intro">
-        <p className="eyebrow">Arrival desk / contact</p>
+        <p className="eyebrow">Quotes and questions</p>
         <h1>Contact</h1>
-        <p>Tell us what you’re planning. We’ll follow up with next steps and quote details for your event or venue.</p>
+        <p>Request a quote for your event or recurring valet service. We’ll review your details and follow up about availability and pricing. Sending a request does not reserve your date.</p>
         {contact ? (
           <div className="contact-page__actions">
             <a className="button button--outline button--neutral" href={`tel:${contact.phone}`}>Call</a>

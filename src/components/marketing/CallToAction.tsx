@@ -9,12 +9,12 @@ export function CallToAction({ settings, title, children }: { readonly settings:
   return (
     <section className="call-to-action" aria-labelledby="cta-heading">
       <div>
-        <p className="eyebrow">Start with the event details</p>
+        <p className="eyebrow">Events and recurring service</p>
         <h2 id="cta-heading">{title}</h2>
         {children ? <div>{children}</div> : null}
       </div>
       <div className="call-to-action__actions">
-        <Link className="button button--solid button--brand" href="/contact">Contact</Link>
+        <Link className="button button--solid button--brand" href="/contact">Request a quote</Link>
         {contact ? (
           <>
             <a className="button button--outline button--neutral" href={`tel:${contact.phone}`}>Call</a>

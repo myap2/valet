@@ -12,20 +12,20 @@ export default async function AboutPage() {
   return (
     <>
       <section className="page-intro site-shell">
-        <SectionHeading as="h1" eyebrow={`About ${content.settings.companyName}`} title="Built around a clear guest handoff">
+        <SectionHeading as="h1" eyebrow={`About ${content.settings.companyName}`} title="We handle the parking. You welcome your guests.">
           <p>{content.settings.aboutIntro}</p>
         </SectionHeading>
       </section>
       <section className="content-section site-shell principles" aria-labelledby="principles-heading">
-        <h2 id="principles-heading">Operating principles</h2>
+        <h2 id="principles-heading">What we plan with you</h2>
         <ul>
-          <li>Start with the venue details that affect arrival and retrieval.</li>
-          <li>Keep the guest handoff and parking plan understandable for the people on site.</li>
-          <li>Confirm availability, pricing, and service arrangements with you before an event is booked.</li>
+          <li>Where guests will drop off their vehicles and where attendants will park them.</li>
+          <li>When attendants are needed, how many vehicles to expect, and where guests will collect them.</li>
+          <li>Availability, pricing, and service arrangements before your event is booked.</li>
         </ul>
       </section>
       <div className="site-shell"><ProofSection proof={content.proof} /></div>
-      <div className="site-shell"><CallToAction settings={content.settings} title="Discuss your arrival plan" /></div>
+      <div className="site-shell"><CallToAction settings={content.settings} title="Request valet service for your event or venue" /></div>
     </>
   );
 }

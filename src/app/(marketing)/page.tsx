@@ -32,7 +32,7 @@ export default async function HomePage() {
           <h1>{headline}</h1>
           {homepageBody ? <p className="hero__body">{homepageBody}</p> : null}
           <div className="hero__actions">
-            <Link className="button button--solid button--brand" href="/contact">Contact us</Link>
+            <Link className="button button--solid button--brand" href="/contact">Request a quote</Link>
             {contact ? <a className="button button--outline button--neutral" href={`tel:${contact.phone}`}>Call now</a> : <span className="setup-guidance">Call setup is needed before this action can be published.</span>}
           </div>
         </div>
@@ -60,16 +60,16 @@ export default async function HomePage() {
       </section> : null}
 
       <section className="content-section site-shell procedure-section" aria-labelledby="procedure-heading">
-        <SectionHeading id="procedure-heading" eyebrow="Operational notes" title="Keys and incident notes">
-          <p>Share the handoff details your location already requires when you call or send a message. Confirm key handling, retrieval instructions, and where incident notes should be directed before service begins.</p>
+        <SectionHeading id="procedure-heading" eyebrow="Arranging service" title="What happens after you request a quote?">
+          <p>We review your event date, venue, service hours, expected vehicles, and parking location. Then we follow up about availability and pricing, including any details needed to prepare your quote.</p>
         </SectionHeading>
-        <p className="procedure-note">For damage or an incident, document the condition and contact details promptly so {settings.companyName} can review the report with the venue.</p>
+        <p className="procedure-note">Sending a request does not reserve your date. Availability, pricing, and service arrangements are confirmed before booking.</p>
       </section>
 
       {content.serviceAreas.length > 0 ? <section className="content-section service-area-section" aria-labelledby="area-heading">
         <div className="site-shell">
           <SectionHeading id="area-heading" eyebrow="Coverage" title="Service area">
-            <p>{settings.primaryServiceAreaSummary}. Out-of-area requests are still welcome for review.</p>
+            <p>{settings.primaryServiceAreaSummary}. Planning an event outside Saint George? Contact us to check whether we can serve your location.</p>
           </SectionHeading>
           <ul className="service-area-list">
             {content.serviceAreas.map((area) => <li key={`${area.sortOrder}-${area.name}`}><strong>{area.name}</strong>{area.description ? <span>{area.description}</span> : null}</li>)}
@@ -80,11 +80,11 @@ export default async function HomePage() {
       {faqPreview.length > 0 ? <section className="content-section site-shell" aria-labelledby="faq-heading">
         <SectionHeading id="faq-heading" eyebrow="Before you request" title="Common questions" />
         <FaqList faqs={faqPreview} />
-        <Link className="text-link" href="/how-it-works#faq">Read the full process <span aria-hidden="true">→</span></Link>
+        <Link className="text-link" href="/how-it-works#faq">See all questions <span aria-hidden="true">→</span></Link>
       </section> : null}
 
       {content.proof.status === "published" && (content.proof.testimonials.length > 0 || content.proof.trustItems.length > 0) ? <div className="site-shell"><ProofSection proof={content.proof} /></div> : null}
-      <div className="site-shell"><CallToAction settings={settings} title="Plan the arrival handoff"><p>Call or send a message with the location, timing, and parking details you know today.</p></CallToAction></div>
+      <div className="site-shell"><CallToAction settings={settings} title="Tell us where and when you need valet parking"><p>Share your date, location, service hours, and estimated guest or vehicle count. We’ll follow up about availability and pricing.</p></CallToAction></div>
     </>
   );
 }

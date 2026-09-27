@@ -16,7 +16,7 @@ it("derives unique metadata and visible headings from the same service", async (
   const metadata = await generateMetadata(props);
   expect(metadata.alternates?.canonical).toBe("/services/weddings");
   expect(metadata.title).toBe("Weddings valet parking");
-  expect(metadata.description).toContain("ceremony timing");
+  expect(metadata.description).toContain("during your wedding");
   expect(metadata.twitter).toMatchObject({ description: metadata.description });
   render(await ServicePage(props));
   expect(screen.getByRole("heading", { level: 1, name: metadata.title as string })).toHaveAttribute("id", "service-title");
