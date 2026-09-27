@@ -12,7 +12,7 @@ export default async function ServicesPage() {
   return (
     <>
       <section className="page-intro site-shell">
-        <SectionHeading as="h1" eyebrow="Service types" title="Arrival support for the way your venue operates">
+        <SectionHeading as="h1" eyebrow="Service types" title="Valet parking for events and local businesses">
           <p>{content.settings.servicesIntro}</p>
         </SectionHeading>
       </section>
@@ -21,7 +21,7 @@ export default async function ServicesPage() {
           {content.services.map((service) => <ServiceCard key={service.slug} service={service} headingLevel={2} />)}
         </div>
       </section> : null}
-      <div className="site-shell"><CallToAction settings={content.settings} title="Share the details that shape the handoff" /></div>
+      <div className="site-shell"><CallToAction settings={content.settings} title="Request valet service for your event or venue" /></div>
     </>
   );
 }
