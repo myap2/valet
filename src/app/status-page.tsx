@@ -18,7 +18,7 @@ export function StatusPage({ eyebrow, title, children, retry }: StatusPageProps)
         <div className="status-page__actions">
           {retry ? <button type="button" className="button button--solid button--brand" onClick={retry}>Try again</button> : null}
           <Link className="button button--solid button--brand" href="/">Home</Link>
-          <Link className="button button--outline button--neutral" href="/request-a-quote">Request a valet quote</Link>
+          <Link className="button button--outline button--neutral" href="/contact">Contact</Link>
         </div>
       </section>
     </main>

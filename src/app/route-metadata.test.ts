@@ -14,10 +14,13 @@ describe("public route metadata", () => {
     expect(contactMetadata.openGraph?.url).toBe("/contact");
   });
 
-  it("preserves the shared placeholder-safe social description on child routes", () => {
+  it("describes each public route consistently for search and sharing", () => {
     expect(servicesMetadata.openGraph?.description).toBe(
-      "Professional valet parking information for venues, events, and hospitality teams.",
+      servicesMetadata.description,
     );
+    expect(servicesMetadata.description).toContain("Saint George, Utah");
+    expect(contactMetadata.openGraph?.description).toBe(contactMetadata.description);
+    expect(contactMetadata.description).not.toBe(servicesMetadata.description);
   });
 
   it("keeps thank-you status routes out of search", () => {

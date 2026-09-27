@@ -10,6 +10,7 @@ export function SiteFooter({ settings }: { readonly settings: SiteSettings }) {
       <div className="site-shell site-footer__content">
         <div>
           <p className="eyebrow">Arrival operations</p>
+          <p>{settings.companyName}</p>
           <p>{settings.primaryServiceAreaSummary}</p>
         </div>
         <div className="site-footer__contact" aria-label="Contact details">

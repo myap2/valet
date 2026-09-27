@@ -14,10 +14,9 @@ vi.mock("../../content/load.server", () => ({
 import HomePage from "./page";
 import ServicesPage from "./services/page";
 import HowItWorksPage from "./how-it-works/page";
-import RequestQuotePage from "./request-a-quote/page";
 import ContactPage from "./contact/page";
 
-it("renders the homepage conversion sections and quote actions", async () => {
+it("renders the homepage conversion sections and contact actions", async () => {
   render(await HomePage());
 
   for (const heading of [
@@ -31,7 +30,7 @@ it("renders the homepage conversion sections and quote actions", async () => {
     expect(screen.getByRole("heading", { name: heading })).toBeInTheDocument();
   }
 
-  expect(screen.getAllByRole("link", { name: /request a quote/i }).length).toBeGreaterThan(0);
+  expect(screen.getAllByRole("link", { name: /^contact us$/i }).length).toBeGreaterThan(0);
   expect(screen.getByRole("article", { name: /valet claim ticket/i })).toBeInTheDocument();
 });
 
@@ -39,16 +38,19 @@ it("makes professional valet parking unmistakable in the first viewport and clai
   render(await HomePage());
 
   expect(screen.getByText(/^professional valet parking$/i)).toBeInTheDocument();
-  expect(screen.getByRole("heading", { level: 1, name: /professional valet parking for events and venues/i })).toBeInTheDocument();
+  expect(screen.getByRole("heading", { level: 1, name: /professional valet parking in saint george/i })).toBeInTheDocument();
   expect(screen.getByText(/park and return guest vehicles/i)).toBeInTheDocument();
-  expect(screen.getAllByRole("link", { name: /request a valet quote/i }).length).toBeGreaterThan(0);
+  expect(screen.getAllByRole("link", { name: /^contact us$/i }).length).toBeGreaterThan(0);
   expect(screen.getByRole("heading", { name: /valet parking services/i })).toBeInTheDocument();
   expect(screen.getByRole("heading", { name: /how valet parking works/i })).toBeInTheDocument();
 
   const ticket = screen.getByRole("article", { name: /valet claim ticket/i });
+  expect(ticket.querySelector("img")).toBeNull();
   expect(ticket).toHaveTextContent(/car drop-off/i);
   expect(ticket).toHaveTextContent(/key handoff/i);
   expect(ticket).toHaveTextContent(/vehicle return/i);
+  expect(screen.getByRole("img", { name: /valet attendants parking/i })).toBeInTheDocument();
+  expect(screen.getByRole("img", { name: /red navajo sandstone/i })).toBeInTheDocument();
 });
 
 it("uses an ordered list for the arrival process", () => {
@@ -100,7 +102,7 @@ it("uses fallback hero text and omits empty optional sections", async () => {
   expect(screen.queryByRole("heading", { name: /valet parking services/i })).not.toBeInTheDocument();
   expect(screen.queryByRole("heading", { name: /how valet parking works/i })).not.toBeInTheDocument();
   expect(screen.queryByRole("heading", { name: /common questions/i })).not.toBeInTheDocument();
-  expect(screen.getAllByRole("link", { name: /request a quote/i }).length).toBeGreaterThan(0);
+  expect(screen.getAllByRole("link", { name: /^contact$/i }).length).toBeGreaterThan(0);
 });
 
 it("does not reserve a homepage proof wrapper for an empty published payload", async () => {
@@ -115,18 +117,14 @@ it("does not reserve a homepage proof wrapper for an empty published payload", a
   expect([...container.querySelectorAll(".site-shell")].some((shell) => shell.childElementCount === 0)).toBe(false);
 });
 
-it("omits ticket route metadata when there are no process steps", () => {
+it("prints the valet route on the claim ticket", () => {
   render(<ArrivalTicket settings={fallbackContent.settings} />);
 
-  expect(screen.queryByText(/^route$/i)).not.toBeInTheDocument();
+  expect(screen.getByText(/^route$/i)).toBeInTheDocument();
+  expect(screen.getByText(/car drop-off/i)).toBeInTheDocument();
 });
 
-it("renders the quote setup notice and a real contact form", async () => {
-  const { unmount } = render(await RequestQuotePage());
-  expect(screen.getByRole("heading", { level: 1, name: /request a quote/i })).toBeInTheDocument();
-  expect(screen.getByText(/form setup is in progress/i)).toBeInTheDocument();
-  unmount();
-
+it("renders a real contact form as the public conversion", async () => {
   render(await ContactPage());
   expect(screen.getByRole("heading", { level: 1, name: /contact/i })).toBeInTheDocument();
   expect(screen.getByRole("button", { name: /send message/i })).toBeInTheDocument();

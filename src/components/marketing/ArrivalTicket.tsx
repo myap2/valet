@@ -1,4 +1,3 @@
-import Image from "next/image";
 import type { SiteSettings } from "../../content/types";
 
 export function ArrivalTicket({ settings }: { readonly settings: SiteSettings }) {
@@ -8,16 +7,13 @@ export function ArrivalTicket({ settings }: { readonly settings: SiteSettings })
         <span>Valet claim</span>
         <strong>001</strong>
       </div>
-      <figure className="arrival-ticket__photo">
-        <Image src="/images/valet-handoff.png" alt="A valet attendant exchanging car keys and a claim ticket beside a sedan." width={1536} height={1024} preload sizes="(min-width: 48rem) 50vw, calc(100vw - 2rem)" />
-        <figcaption>Car drop-off <span aria-hidden="true">→</span> key handoff <span aria-hidden="true">→</span> vehicle return</figcaption>
-      </figure>
       <div className="arrival-ticket__body">
-        <p className="eyebrow">Valet parking</p>
+        <p className="eyebrow">{settings.shortName}</p>
         <h2>Car valet, from curb to return.</h2>
         <dl>
+          <div><dt>Route</dt><dd>Car drop-off <span aria-hidden="true">→</span> key handoff <span aria-hidden="true">→</span> vehicle return</dd></div>
           <div><dt>Service area</dt><dd>{settings.primaryServiceAreaSummary}</dd></div>
-          <div><dt>Next step</dt><dd>Request a valet quote</dd></div>
+          <div><dt>Next step</dt><dd>Call or send a message</dd></div>
         </dl>
       </div>
       <div className="arrival-ticket__route" aria-hidden="true"><span /><span /><span /></div>

@@ -5,6 +5,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import "../styles/tokens.css";
 import "./globals.css";
+import { COMPANY_NAME } from "../content/defaults";
 import { PUBLIC_SITE_DESCRIPTION } from "./route-metadata";
 import { getSafeSiteUrl, isLaunchReady } from "./site-url";
 
@@ -14,15 +15,15 @@ const launchReady = isLaunchReady();
 export const metadata: Metadata = {
   metadataBase: siteUrl,
   title: {
-    default: "Valet parking",
-    template: "%s | Valet parking",
+    default: COMPANY_NAME,
+    template: `%s | ${COMPANY_NAME}`,
   },
   description: PUBLIC_SITE_DESCRIPTION,
   alternates: { canonical: "/" },
   openGraph: {
     type: "website",
     url: "/",
-    title: "Valet parking",
+    title: COMPANY_NAME,
     description: PUBLIC_SITE_DESCRIPTION,
   },
   robots: launchReady ? { index: true, follow: true } : { index: false, follow: false },

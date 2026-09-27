@@ -12,6 +12,8 @@
 }
 
 .site-header {
+  position: relative;
+  z-index: 6;
   border-bottom: 1px solid var(--night-22);
   background: var(--color-ticket);
 }
@@ -75,11 +77,16 @@
 }
 
 .site-nav__menu {
-  grid-column: 1 / -1;
-  margin: 0 calc(var(--space-4) * -1);
+  position: absolute;
+  top: 100%;
+  right: 0;
+  left: 0;
+  z-index: 7;
   padding: var(--space-3) var(--space-4) var(--space-4);
+  border-bottom: 1px solid var(--color-night);
   border-top: 1px solid var(--night-18);
   background: var(--color-headlamp);
+  box-shadow: 0 0.75rem 1.25rem var(--night-shadow);
 }
 
 .site-nav__desktop { display: none; }
@@ -107,7 +114,6 @@
   color: var(--color-dispatch);
 }
 
-.hero,
 .page-intro {
   padding-block: var(--space-7);
 }
@@ -115,6 +121,11 @@
 .hero {
   display: grid;
   gap: var(--space-6);
+  padding-block: var(--space-5);
+}
+
+.hero > * {
+  min-width: 0;
 }
 
 .hero h1,
@@ -154,6 +165,7 @@
 
 .arrival-ticket {
   position: relative;
+  min-width: 0;
   overflow: hidden;
   border: 1px solid var(--color-night);
   border-radius: var(--radius-ticket);
@@ -164,7 +176,8 @@
 .arrival-ticket::before,
 .arrival-ticket::after {
   position: absolute;
-  top: 67%;
+  top: auto;
+  bottom: 3.6rem;
   width: 1rem;
   height: 1rem;
   border: 1px solid var(--color-night);
@@ -191,9 +204,6 @@
 
 .arrival-ticket__topline strong { color: var(--color-dispatch); }
 
-.arrival-ticket__photo { margin: 0; border-bottom: 1px solid var(--color-night); background: var(--color-night); }
-.arrival-ticket__photo img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; object-position: center; }
-.arrival-ticket__photo figcaption { padding: var(--space-2) var(--space-4); background: var(--color-night); color: var(--color-headlamp); font-family: var(--font-mono); font-size: 0.7rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
 .arrival-ticket__body { padding: var(--space-5) var(--space-4) var(--space-4); }
 .arrival-ticket h2 { max-width: 12ch; font-size: clamp(2rem, 6vw, 3.3rem); }
 
@@ -233,6 +243,33 @@
 }
 
 .arrival-ticket__stub { margin-top: var(--space-2); border-top: 1px dashed var(--night-45); border-bottom: 0; color: var(--night-80); }
+
+.photo-band { padding-bottom: var(--space-6); }
+.marketing-photo {
+  margin: var(--space-6) 0 0;
+  overflow: hidden;
+  border: 1px solid var(--color-night);
+  border-radius: var(--radius-ticket);
+  background: var(--color-night);
+}
+.photo-band .marketing-photo { margin-top: 0; }
+.marketing-photo__frame {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+}
+.marketing-photo img { object-fit: cover; object-position: center; }
+.marketing-photo figcaption {
+  padding: var(--space-2) var(--space-4);
+  background: var(--color-night);
+  color: var(--color-headlamp);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
 
 .content-section { padding-block: var(--space-7); }
 .content-section + .content-section { border-top: 1px solid var(--night-16); }
@@ -303,9 +340,9 @@
 
 .site-footer { padding-block: var(--space-6); border-top: 1px solid var(--color-night); background: var(--color-headlamp); }
 .site-footer__content { display: grid; gap: var(--space-5); }
+.site-footer__contact { display: grid; justify-items: start; align-content: start; gap: var(--space-2); min-width: 0; }
 .site-footer p { margin: 0; }
-.site-footer__contact { display: grid; gap: var(--space-2); }
-.site-footer a { min-height: 2.75rem; display: inline-flex; align-items: center; width: fit-content; }
+.site-footer a { min-height: 2.75rem; display: inline-flex; align-items: center; width: fit-content; max-width: 100%; overflow-wrap: anywhere; word-break: break-word; }
 
 .mobile-actions { position: fixed; z-index: 5; right: 0; bottom: 0; left: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding: var(--space-2) var(--space-4) max(var(--space-2), env(safe-area-inset-bottom)); border-top: 1px solid var(--color-night); background: var(--color-headlamp); box-shadow: 0 -0.5rem 1rem var(--night-shadow); }
 .mobile-actions > a, .mobile-actions__unavailable { display: grid; min-height: 2.75rem; place-items: center; border: 1px solid var(--color-night); color: var(--color-night); font-weight: 700; text-decoration: none; }
@@ -337,7 +374,8 @@
 .form-field, .file-upload { display: grid; min-width: 0; gap: var(--space-1); }
 .form-field > label, .file-upload > label, .quote-form legend { font-weight: 700; }
 .form-field input, .form-field select, .form-field textarea, .file-upload input { box-sizing: border-box; min-width: 0; width: 100%; min-height: 2.75rem; padding: var(--space-2) var(--space-3); border: 1px solid var(--color-night); border-radius: var(--radius-control); background: var(--color-headlamp); color: var(--color-night); font: inherit; }
-.form-field textarea { min-height: 7rem; resize: none; }
+.form-field textarea { min-height: 5rem; resize: none; }
+
 .form-field input:focus-visible, .form-field select:focus-visible, .form-field textarea:focus-visible, .file-upload input:focus-visible { outline: 3px solid var(--color-dispatch); outline-offset: 2px; }
 .form-field__help, .form-field__error { min-height: 1.25rem; margin: 0; font-size: 0.875rem; }
 .form-field__help { color: var(--night-80); }
@@ -365,15 +403,20 @@
 .dialog h2 { margin: 0; font-family: var(--font-display); }
 .quote-thank-you { padding-block: var(--space-8); }
 .quote-thank-you > p { max-width: 38rem; margin-top: var(--space-4); font-size: 1.125rem; }
-.contact-page { display: grid; min-width: 0; gap: var(--space-5); padding-block: var(--space-7); }
+.contact-page { display: grid; min-width: 0; gap: var(--space-4); padding-top: var(--space-4); padding-bottom: 8.5rem; }
+
 .contact-page > * { min-width: 0; }
-.contact-page__intro { padding: var(--space-5); border: 1px solid var(--color-night); border-radius: var(--radius-ticket); background: var(--color-mist); }
-.contact-page__intro h1 { margin: 0; overflow-wrap: anywhere; font-family: var(--font-display); font-size: clamp(2.75rem, 7vw, 5rem); line-height: .98; letter-spacing: -.05em; }
-.contact-page__intro > p:not(.eyebrow) { max-width: 38rem; margin: var(--space-4) 0 0; font-size: 1.125rem; }
-.contact-page__actions, .contact-confirmation__actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-5); }
+
+.contact-page__intro { padding: clamp(var(--space-3), 3vw, var(--space-4)); border: 1px solid var(--color-night); border-radius: var(--radius-ticket); background: var(--color-mist); overflow-wrap: anywhere; }
+.contact-page__intro h1 { margin: 0; overflow-wrap: anywhere; font-family: var(--font-display); font-size: clamp(2.25rem, 6vw, 4.5rem); line-height: .98; letter-spacing: -.05em; }
+.contact-page__intro > p:not(.eyebrow) { max-width: 38rem; margin: var(--space-2) 0 0; font-size: 1.125rem; overflow-wrap: anywhere; }
+
+.contact-page__actions, .contact-confirmation__actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-3); max-width: 100%; }
+.contact-page__actions > *, .contact-confirmation__actions > * { max-width: 100%; overflow-wrap: anywhere; }
 .contact-page__setup { padding-left: var(--space-3); border-left: 3px solid var(--color-tail); }
-.contact-form-panel { padding: var(--space-5); border: 1px solid var(--color-night); border-radius: var(--radius-ticket); background: var(--color-headlamp); }
-.contact-form { display: grid; min-width: 0; gap: var(--space-4); }
+.contact-form-panel { padding: clamp(var(--space-3), 3vw, var(--space-4)); border: 1px solid var(--color-night); border-radius: var(--radius-ticket); background: var(--color-headlamp); overflow-wrap: anywhere; }
+.contact-form { display: grid; min-width: 0; gap: var(--space-3); }
+
 .contact-form .button { justify-self: start; min-width: min(10rem, 100%); }
 .contact-honeypot { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .contact-confirmation { padding-block: var(--space-8); }
@@ -384,8 +427,18 @@
 @keyframes route-reveal { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 
 @media (max-width: 47.99rem) {
-  .marketing-page :is(input, select, textarea, button, a[href]) { scroll-margin-block-end: 6.5rem; }
+  /* The form already contains its primary action. Give focused fields the
+     viewport instead of covering them with duplicate navigation actions. */
+  .marketing-page:has(.contact-form:focus-within) .mobile-actions { display: none; }
+  .marketing-page :is(input, select, textarea, button, a[href]) {
+    scroll-margin-top: 8rem;
+    scroll-margin-bottom: 8.5rem;
+    scroll-margin-block: 8rem 8.5rem;
+  }
 }
+
+
+
 
 @media (max-height: 30rem) and (max-width: 47.99rem) {
   .mobile-actions { display: none; }
@@ -402,6 +455,7 @@
   .site-nav__desktop a[aria-current="page"] { color: var(--color-dispatch); }
   .site-nav__menu { display: none; }
   .hero { grid-template-columns: minmax(0, 0.9fr) minmax(24rem, 1.1fr); align-items: center; gap: var(--space-7); padding-block: var(--space-8); }
+  .photo-band { padding-bottom: var(--space-7); }
   .hero h1 { font-size: clamp(3.6rem, 6vw, 5.8rem); }
   .content-section { padding-block: var(--space-8); }
   .service-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-5); }

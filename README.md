@@ -1,10 +1,10 @@
-# Valet
+# Red Rock Valet
 
-Public, claim-ticket-inspired website for a professional valet parking operation. It is currently preview-complete, not launch-ready.
+Public website for valet service inquiries in Saint George, Utah. The contact form saves requests privately and queues an owner notification plus a customer confirmation. There is no online booking or payment flow.
 
-Repository: [github.com/myap2/valet](https://github.com/myap2/valet)
+**To launch:** follow the [owner launch checklist](docs/launch-checklist.md). Provider accounts, domain verification, production settings, and actual inbox tests are still required.
 
-## Run locally
+## Development
 
 Requires Node.js 22 or newer.
 
@@ -16,25 +16,29 @@ npm run test:e2e
 npm run release:check
 ```
 
-`npm run test:e2e` serves the production build produced by `npm run verify`; run the commands in that order when working locally.
+`verify` runs lint, TypeScript, unit/database tests, and a production build. Database behavior tests run against embedded PostgreSQL (PGlite), with no external database or credentials. `test:e2e` builds a separate `.next-e2e` preview on port 3100 with real provider credentials disabled; successful UI journeys mock the API, while a separate test checks the real unconfigured API fails. It never reuses a running local server.
 
-`release:check` is expected to fail in the current preview: placeholder branding remains, launch approval is false, and the quote/contact gateways deliberately do not send or store requests.
+`release:check` loads production `.env*` files like Next.js and fails until launch configuration is complete. Launch-enabled builds use the same guard. Content approval and live delivery verification are explicit owner acknowledgments; the script does not contact providers or prove receipt.
 
-## Public routes
+Keep secrets in ignored `.env.local` and the hosting dashboard. `.env.example` lists settings and contains no keys. Never use a `NEXT_PUBLIC_` prefix for secrets. Ordinary local development cannot submit live requests because the API requires Vercel's trusted client-IP header; use the deployed test procedure in the checklist for provider integration.
 
-- `/` — overview and service preview
-- `/services`, `/how-it-works`, `/about`, and `/privacy`
-- `/request-a-quote` and `/contact` — client-side validation and review flows
-- non-sensitive thank-you status routes for quote and contact requests
+## Request flow
 
-The App Router marketing layout owns the shared header, footer, mobile actions, and main landmark. Shared content loads from `src/content/`; safe fallback content is defined in [`src/content/defaults.ts`](src/content/defaults.ts).
+1. The API validates input and checks an atomic database rate limit using a hashed client IP.
+2. A single database transaction creates the request and two immutable email payloads. Concurrent retries of the same token return the saved reference; different data with that token is rejected.
+3. The receipt returns after storage commits; email processing starts after the response. Each email has its own delivery state, lease, and Resend API idempotency key. Success requires a saved request; an email delay does not discard it.
+4. The protected notification worker runs every ten minutes on Vercel production. Interrupted work is retried. Ambiguous deliveries older than 23 hours require review before any further send.
 
-## Preview behavior
+Apply the [contact migration](supabase/migrations/202609120001_contact_request_delivery.sql) once to a fresh Supabase project. Request tables and RPCs are restricted to server access. Public content remains in [defaults](src/content/defaults.ts); the optional legacy public content backend is not needed for this launch.
 
-Without public content settings, the site uses clearly marked placeholder fallback content. Phone and email links are hidden until published contact details are available. Quote and contact forms validate locally but their production gateways intentionally report that the request was **not sent or stored**. No preview flow should be used to collect operational leads.
+Resend sends from the verified company domain. Notifications and customer replies go to `redrockvalet.requests@gmail.com`; replies to company notifications go to the customer. `sent` in the database means Resend accepted the email, not guaranteed inbox delivery.
 
-`.env.example` contains only non-secret public preview and release settings. Do not add service-role keys, mail-provider keys, or other secrets to frontend environment files.
+## Routes
 
-## Launch procedure
+- `/`, `/services`, `/how-it-works`, `/about`, `/privacy`
+- `/contact` and `/contact/thank-you`
+- `/api/contact-submissions` — public request endpoint
+- `/api/internal/retry-contact-notifications` — secret-protected scheduled worker
+- `/request-a-quote` redirects to `/contact`
 
-The Supabase, rate-limit, upload, and Resend backend scaffold is deferred on the **local-only** `backend-scaffold-wip` branch; it is not available to a fresh clone. Before a real launch, merge and verify that backend work; publish truthful company content; configure private storage and transactional email; set a valid non-local `NEXT_PUBLIC_SITE_URL`; and set `SITE_LAUNCH_READY=true` only after the complete operational checklist and live smoke tests pass. A launch-enabled production build invokes the same release guard as `npm run release:check` and will fail until the production quote and contact gateways replace their current unavailable implementations.
+The [original launch audit](docs/launch-review-2026-09-12.md) is historical. Use the owner checklist for current launch actions.

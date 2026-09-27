@@ -1,5 +1,7 @@
 # Valet Website MVP Implementation Plan
 
+> Historical implementation plan. The current launch is a marketing site with a contact form; quote forms, uploads, and content administration below are deferred. Use [the owner launch checklist](docs/launch-checklist.md) for current release requirements.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Build and publish the source repository for a premium, responsive valet-company website that captures quote and contact leads in Supabase and sends transactional notifications through Resend.

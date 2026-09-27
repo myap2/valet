@@ -10,7 +10,6 @@ const links = [
   { href: "/services", label: "Services" },
   { href: "/how-it-works", label: "How it works" },
   { href: "/about", label: "About" },
-  { href: "/request-a-quote", label: "Request a quote" },
   { href: "/contact", label: "Contact" },
 ];
 
@@ -18,6 +17,13 @@ export function MobileNav({ settings }: { readonly settings: SiteSettings }) {
   const pathname = usePathname();
   const toggleRef = useRef<HTMLButtonElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [menuPath, setMenuPath] = useState(pathname);
+
+  // Route changes also come from the wordmark, browser history, or redirects.
+  if (menuPath !== pathname) {
+    setMenuPath(pathname);
+    setMenuOpen(false);
+  }
 
   function closeMenu(restoreFocus = false) {
     setMenuOpen(false);
@@ -35,6 +41,25 @@ export function MobileNav({ settings }: { readonly settings: SiteSettings }) {
     return () => document.removeEventListener("keydown", onKeyDown);
   }, [menuOpen]);
 
+  useEffect(() => {
+    if (!menuOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [menuOpen]);
+
+  useEffect(() => {
+    if (typeof window.matchMedia !== "function") return;
+    const desktop = window.matchMedia("(min-width: 48rem)");
+    const onBreakpointChange = (event: MediaQueryListEvent) => {
+      if (event.matches) setMenuOpen(false);
+    };
+    desktop.addEventListener("change", onBreakpointChange);
+    return () => desktop.removeEventListener("change", onBreakpointChange);
+  }, []);
+
   function handleMobileRouteClick(event: MouseEvent<HTMLAnchorElement>, href: string) {
     if (pathname === href) event.preventDefault();
     closeMenu(true);
@@ -43,7 +68,7 @@ export function MobileNav({ settings }: { readonly settings: SiteSettings }) {
   return (
     <div className="site-nav">
       <Link className="site-wordmark" href="/" aria-label={`${settings.shortName} home`}>
-        <span className="site-wordmark__mark" aria-hidden="true">V</span>
+        <span className="site-wordmark__mark" aria-hidden="true">{settings.shortName.trim().charAt(0)}</span>
         <span className="site-wordmark__name">{settings.shortName}</span>
       </Link>
       <button

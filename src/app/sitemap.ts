@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 
 import { getSafeSiteUrl } from "./site-url";
 
-const publicRoutes = ["/", "/services", "/how-it-works", "/about", "/request-a-quote", "/contact", "/privacy"];
+const publicRoutes = ["/", "/services", "/how-it-works", "/about", "/contact", "/privacy"];
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = getSafeSiteUrl();
