@@ -49,7 +49,7 @@ it("makes professional valet parking unmistakable in the first viewport and clai
   expect(ticket).toHaveTextContent(/car drop-off/i);
   expect(ticket).toHaveTextContent(/key handoff/i);
   expect(ticket).toHaveTextContent(/vehicle return/i);
-  expect(screen.getByRole("img", { name: /valet attendants parking/i })).toBeInTheDocument();
+  expect(screen.getByRole("img", { name: /valet attendant welcomes a guest/i })).toBeInTheDocument();
 });
 
 it("uses an ordered list for the arrival process", () => {

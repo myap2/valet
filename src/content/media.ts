@@ -1,6 +1,6 @@
 export const valetParkingPhoto = {
-  src: "/images/valet-parking.jpg",
-  alt: "Valet attendants parking a sedan in a lot with red sandstone cliffs near Saint George, Utah.",
+  src: "/images/valet-arrival.png",
+  alt: "A valet attendant welcomes a guest beside an open sedan door at a Southwestern venue.",
   caption: "Car valet near Saint George",
 } as const;
 
