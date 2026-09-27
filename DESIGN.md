@@ -98,7 +98,7 @@ Quote and contact forms own validation and use `noValidate`; native Select/Listb
 
 After an uncertain submission, contact fields remain read-only and retries use the original details and token until receipt is confirmed. The form explains this recovery state and points to Call for corrections. A definitive server validation rejection allows editing again.
 
-The mobile Contact/Call action bar is hidden while the contact form has focus, leaving the field and Send message control clear when the software keyboard is open. It returns when focus leaves the form. Mobile navigation is a non-modal disclosure: Escape closes it and restores toggle focus; route changes and the 48rem desktop breakpoint close it and release its scroll lock.
+The mobile Request a quote/Call action bar is hidden while the contact form has focus, leaving the field and Send message control clear when the software keyboard is open. It returns when focus leaves the form. Mobile navigation is a non-modal disclosure: Escape closes it and restores toggle focus; route changes and the 48rem desktop breakpoint close it and release its scroll lock.
 
 ### Iconography
 
@@ -110,7 +110,7 @@ Motion is brief and mechanical: 120ms press/focus feedback and 180ms surface tra
 
 ### Content and data visualization
 
-Voice is calm, operational, and specific: “Request a quote,” “Call now,” and explicit recovery instructions instead of promotional filler. Reference codes and service metadata use mono. If charts arrive later, Cobalt, Coral, and Mist need text/table alternatives and must not encode meaning by color alone.
+Voice is welcoming, direct, and specific: describe attendants parking and returning vehicles, use “Request a quote” for service inquiry actions, and explain what details customers should provide. Keep “Contact” as the navigation destination and “Send message” as the form action; requesting a quote uses the contact form and does not reserve a date. Public copy omits tipping and avoids unverified insurance, staffing, key-security, pricing, or response-time claims. Reference codes and service metadata use mono. If charts arrive later, Cobalt, Coral, and Mist need text/table alternatives and must not encode meaning by color alone.
 
 ## Do's and Don'ts
 
