@@ -90,6 +90,8 @@ Button presentation is two-axis: `solid`, `outline`, or `ghost` emphasis with `b
 
 Navigation is text-led and direct. The numbered arrival sequence makes the service process readable. Public FAQ and service content prioritize full-value access over dense cards; mobile preserves document order and action visibility.
 
+Service-card headings link to service details. Detail pages reuse the reading shell, text links, and contact call to action. They expose a named breadcrumb navigation with a current-page marker, one h1, and sections named by stable heading IDs. The shared main landmark is the keyboard-focusable skip-link destination.
+
 ### Forms and overlays
 
 Quote and contact forms own validation and use `noValidate`; native Select/Listbox, Date, and Time pickers are intentionally platform-owned for this public mobile flow. Shared `FormField`, `FormErrorSummary`, `InlineStatus`, and `Dialog` components own labels, errors, feedback, and discard confirmation. Contact submission waits for server acceptance, blocks duplicate activation, and keeps the same submission token for retries after uncertain responses. A confirmed message retains an inline reference if browser storage or confirmation-page navigation is unavailable. Scrollbar styling is global.

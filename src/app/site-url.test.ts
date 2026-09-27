@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { getSafeSiteUrl, isLaunchReady } from "./site-url";
+import { canIndexSite, getSafeSiteUrl, isLaunchReady } from "./site-url";
 
 describe("site URL helpers", () => {
   beforeEach(() => {
@@ -40,5 +40,19 @@ describe("site URL helpers", () => {
     expect(getSafeSiteUrl("https://valet.example/a-preview-path?source=test").toString()).toBe("https://valet.example/");
     expect(isLaunchReady("true")).toBe(true);
     expect(isLaunchReady("TRUE")).toBe(false);
+  });
+
+  it("requires a production launch and an explicit HTTPS origin for indexing", () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("VERCEL_ENV", "production");
+    vi.stubEnv("SITE_LAUNCH_READY", "true");
+    for (const invalid of ["", "not-a-url", "http://redrockvalet.com", "https://localhost", "https://user:pass@example.com"]) {
+      vi.stubEnv("NEXT_PUBLIC_SITE_URL", invalid);
+      expect(canIndexSite()).toBe(false);
+    }
+    vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://redrockvalet.com");
+    expect(canIndexSite()).toBe(true);
+    vi.stubEnv("SITE_LAUNCH_READY", "false");
+    expect(canIndexSite()).toBe(false);
   });
 });

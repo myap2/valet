@@ -20,3 +20,17 @@ export function getSafeSiteUrl(value = process.env.NEXT_PUBLIC_SITE_URL) {
 export function isLaunchReady(value = process.env.SITE_LAUNCH_READY) {
   return value === "true";
 }
+
+/** A copied launch flag must never enable indexing on development or previews. */
+export function canIndexSite(): boolean {
+  if (!isLaunchReady() || process.env.NODE_ENV !== "production") return false;
+  if (process.env.VERCEL_ENV && process.env.VERCEL_ENV !== "production") return false;
+  try {
+    const url = new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "");
+    return url.protocol === "https:" && !url.username && !url.password
+      && !["localhost", "127.0.0.1", "[::1]"].includes(url.hostname)
+      && !url.hostname.endsWith(".localhost");
+  } catch {
+    return false;
+  }
+}
