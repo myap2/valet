@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrivalPath } from "../../components/marketing/ArrivalPath";
-import { ArrivalTicket } from "../../components/marketing/ArrivalTicket";
 import { CallToAction } from "../../components/marketing/CallToAction";
 import { FaqList } from "../../components/marketing/FaqList";
 import { MarketingPhoto } from "../../components/marketing/MarketingPhoto";
@@ -37,7 +36,6 @@ export default async function HomePage() {
             {contact ? <a className="button button--outline button--neutral" href={`tel:${contact.phone}`}>Call now</a> : <span className="setup-guidance">Call setup is needed before this action can be published.</span>}
           </div>
         </div>
-        <ArrivalTicket settings={settings} />
       </section>
 
       <div className="site-shell photo-band">

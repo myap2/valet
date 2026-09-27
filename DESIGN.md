@@ -1,7 +1,7 @@
 ---
 version: alpha
 name: "Valet"
-description: "A claim-ticket-inspired public valet website that makes venue buyers comfortable requesting a quote."
+description: "A public valet website with warm hospitality imagery and clear event-planning information."
 colors:
   night-asphalt: "#102224"
   ticket-stock: "#F4EBD8"
@@ -42,7 +42,7 @@ components:
 
 ### Creative North Star
 
-Guest-arrival operations: numbered claim tickets, curb markings, vehicle glass, and event wayfinding. The interface should feel as ordered and calm as a well-run handoff, not like a generic luxury concierge site.
+Guest-arrival operations: welcoming attendants, curb markings, vehicle glass, and event wayfinding. The interface should feel as ordered and calm as a well-run handoff, not like a generic luxury concierge site.
 
 ### Product context and register
 
@@ -51,8 +51,8 @@ Guest-arrival operations: numbered claim tickets, curb markings, vehicle glass, 
 - **Locale(s) and language policy:** `en-US` copy is the initial owned locale. Future locales require reviewed copy and compatible font fallbacks before release.
 - **Usage scene:** Phone-first venue research and desktop planning, often time-sensitive; scanable information and clear calls to action matter more than decorative density.
 - **Register:** Hybrid. Public routes use the brand language; quote and contact flows remain familiar, native-control public forms.
-- **Memorable signature:** An oversized valet claim ticket whose route line later carries the ordered handoff sequence.
-- **Restraint:** The ticket and route line are the only expressive device. Forms, navigation, and service facts stay quiet and direct.
+- **Memorable signature:** Welcoming valet photography, a clear service headline, and a numbered arrival sequence.
+- **Restraint:** Photography and the process route line carry the visual identity. Forms, navigation, and service facts stay quiet and direct.
 - **Anti-references:** Avoid black-and-gold luxury clichés, generic hospitality gradients, floating-glass cards, and dashboard-like marketing sections; none communicate an organized curbside handoff.
 - **Token ownership/runtime mapping:** Model A. This file is canonical; `src/styles/tokens.css` is its hand-maintained runtime adapter. Shared components consume semantic variables only. `npx -p @google/design.md designmd lint DESIGN.md` is the structural drift gate.
 
@@ -62,11 +62,11 @@ Night Asphalt is the primary ink and dark surface; Ticket Stock is the warm docu
 
 ## Typography
 
-Bricolage Grotesque is display-only: headlines and limited ticket callouts can feel constructed without compromising scanability. Source Sans 3 carries body copy, navigation, fields, and actions at a readable 16px base. IBM Plex Mono is reserved for labels, reference codes, route metadata, and compact operational details. Use sentence case, not all-caps paragraphs; mono labels may use controlled uppercase and tracking. The packaged font files are loaded locally, with Arial and monospace fallbacks to avoid remote font requests.
+Bricolage Grotesque is display-only: headlines and limited callouts can feel constructed without compromising scanability. Source Sans 3 carries body copy, navigation, fields, and actions at a readable 16px base. IBM Plex Mono is reserved for labels, reference codes, route metadata, and compact operational details. Use sentence case, not all-caps paragraphs; mono labels may use controlled uppercase and tracking. The packaged font files are loaded locally, with Arial and monospace fallbacks to avoid remote font requests.
 
 ## Layout
 
-The public shell centers at 75rem, narrows to 62rem for reading-heavy content, and keeps a 1rem edge gutter on phones, 1.5rem on tablet, and 2rem on desktop. The rhythm is the documented 0.25rem-to-4.5rem scale, with 3rem section spacing on small screens and 4.5rem on large screens. The future desktop hero pairs copy with the claim ticket; mobile stacks copy, primary action, then ticket. Keep document scrolling natural, reserve control geometry during busy states, and leave safe clearance for the later mobile action bar.
+The public shell centers at 75rem, narrows to 62rem for reading-heavy content, and keeps a 1rem edge gutter on phones, 1.5rem on tablet, and 2rem on desktop. The rhythm is the documented 0.25rem-to-4.5rem scale, with 3rem section spacing on small screens and 4.5rem on large screens. The hero uses a single column with a balanced headline, supporting copy, and contact actions above a wide valet photograph. Mobile preserves that order. Do not reintroduce the decorative claim ticket. Keep document scrolling natural, reserve control geometry during busy states, and leave safe clearance for the later mobile action bar.
 
 ## Elevation & Depth
 
@@ -88,7 +88,7 @@ Button presentation is two-axis: `solid`, `outline`, or `ghost` emphasis with `b
 
 ### Navigation and data display
 
-Navigation is text-led and direct. The future claim ticket makes ordered process metadata readable with the mono role. Public FAQ and service content prioritize full-value access over dense cards; mobile preserves document order and action visibility.
+Navigation is text-led and direct. The numbered arrival sequence makes the service process readable. Public FAQ and service content prioritize full-value access over dense cards; mobile preserves document order and action visibility.
 
 ### Forms and overlays
 
@@ -112,7 +112,7 @@ Voice is calm, operational, and specific: “Request a quote,” “Call now,”
 
 ## Do's and Don'ts
 
-- **Do:** Treat the claim ticket as a real handoff artifact with useful labels and ordered information.
+- **Do:** Keep the opening focused on the service, contact actions, and welcoming valet imagery.
 - **Do:** Keep every shared control tied to the runtime token adapter rather than adding screen-local colors.
 - **Don't:** Turn every surface into a card or use gold, black, and luxury-concierge styling.
 - **Don't:** Let a visual busy state change an action's size, semantics, focus visibility, or keyboard behavior.

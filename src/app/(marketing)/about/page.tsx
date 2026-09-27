@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
 import { CallToAction } from "../../../components/marketing/CallToAction";
-import { MarketingPhoto } from "../../../components/marketing/MarketingPhoto";
 import { ProofSection } from "../../../components/marketing/ProofSection";
 import { SectionHeading } from "../../../components/marketing/SectionHeading";
 import { loadSiteContent } from "../../../content/load.server";
-import { saintGeorgeRedRockPhoto } from "../../../content/media";
 import { marketingMetadata } from "../../route-metadata";
 
 export const metadata: Metadata = marketingMetadata("/about", "About");
@@ -18,9 +16,6 @@ export default async function AboutPage() {
           <p>{content.settings.aboutIntro}</p>
         </SectionHeading>
       </section>
-      <div className="site-shell photo-band">
-        <MarketingPhoto {...saintGeorgeRedRockPhoto} />
-      </div>
       <section className="content-section site-shell principles" aria-labelledby="principles-heading">
         <h2 id="principles-heading">Operating principles</h2>
         <ul>

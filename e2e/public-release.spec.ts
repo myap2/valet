@@ -91,9 +91,8 @@ test("narrow and enlarged-text public pages do not horizontally overflow", async
 
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  expect(await page.locator(".arrival-ticket__route").evaluate((element) =>
-    getComputedStyle(element, "::before").animationName,
-  )).toBe("none");
+  await expectNoHorizontalOverflow(page);
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 });
 
 test("contact validation and an accepted API response confirm the inquiry", async ({ page }) => {
