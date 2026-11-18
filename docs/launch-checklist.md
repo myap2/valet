@@ -43,6 +43,7 @@ The launch uses content from `src/content/defaults.ts`. Leave the optional `NEXT
 ## 3. Deploy to Netlify Free
 
 - [ ] Keep the repository private. GitHub Pages cannot run this app's request API or email worker.
+- [ ] This migration disables Vercel Git deployments in `vercel.json` and removes its old cron declaration. A Vercel failure email for an earlier commit does not describe a Netlify build. Existing Vercel deployments are not deleted or changed by this setting; disconnect the old Git integration after Netlify is verified. [Vercel Git deployment control](https://vercel.com/docs/project-configuration/git-configuration#turning-off-all-automatic-deployments).
 - [ ] Create a [Netlify account](https://app.netlify.com/signup) with GitHub and select **Free**, not a paid trial. Commercial projects are allowed. [Free-plan announcement](https://www.netlify.com/blog/introducing-netlify-free-plan/), [current pricing](https://www.netlify.com/pricing/).
 - [ ] Choose **Add new project → Import an existing project → GitHub**, grant access to `myap2/valet`, and select it. This is a personal GitHub repository; Netlify's private organization repository feature has separate plan restrictions.
 - [ ] Deploy the branch containing `netlify.toml` and `netlify/functions/retry-contact-notifications.mjs`. For this migration that is `codex/netlify-free-hosting` after it has been pushed; after merging, use `main`. Set that branch as the production branch. An unpushed local change is not available to Netlify.
