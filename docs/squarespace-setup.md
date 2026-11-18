@@ -1,8 +1,8 @@
 # Squarespace setup for Red Rock Valet
 
-For the complete current setup order, use the [owner launch checklist](launch-checklist.md). This page is an additional DNS reference, checked against official documentation on September 12, 2026.
+For the complete current setup order, use the [owner launch checklist](launch-checklist.md). This page is an additional DNS reference, updated for the Netlify migration on November 18, 2026.
 
-`redrockvalet.com` currently serves the Squarespace Coming Soon page. The planned automated sender is `inquiries@redrockvalet.com`; inquiry notifications go to `redrockvalet.requests@gmail.com`. Email verification can happen now. Website launch still requires a provisioned Supabase project, production configuration, and successful live form checks. The request persistence fixes and migration are now included in the repository.
+Check the current website DNS before changing records; the earlier launch used Vercel. The planned automated sender is `inquiries@redrockvalet.com`; inquiry notifications go to `redrockvalet.requests@gmail.com`. Email verification can happen now. Website launch still requires a provisioned Supabase project, production configuration, and successful live form checks. The request persistence fixes and migration are now included in the repository.
 
 To verify sending with Resend:
 
@@ -25,7 +25,7 @@ Squarespace appends the domain to record names automatically. Copy generated key
 
 For the later website cutover:
 
-1. Deploy this Next.js app to a compatible host; the project plan uses Vercel. Squarespace can remain the registrar and DNS provider while Vercel runs the app. Choose a plan permitting commercial use: Vercel Hobby is restricted to personal, noncommercial projects. [Vercel plans](https://vercel.com/docs/plans/hobby).
-2. Configure production secrets privately in the hosting dashboard and test the preview, including persistence and email delivery, before changing website DNS.
-3. In Vercel **Project → Settings → Domains**, add `redrockvalet.com` and `www.redrockvalet.com`. Use its current assigned **A** value for `@` and **CNAME** destination for `www`; configure the preferred-domain redirect. [Vercel domain setup](https://vercel.com/docs/domains/working-with-domains/add-a-domain).
+1. Deploy this Next.js app to **Netlify Free** using the owner checklist. Squarespace remains the registrar and DNS provider. Netlify Free permits commercial sites and includes a monthly usage allowance. [Current pricing](https://www.netlify.com/pricing/).
+2. Configure production settings privately in Netlify and test the published `*.netlify.app` address, including persistence, both emails, and scheduled recovery, before changing website DNS.
+3. In Netlify **Domain management → Production domains**, add `redrockvalet.com` and `www.redrockvalet.com`. Choose external DNS and copy its current apex and `www` instructions; configure the preferred-domain redirect. [Netlify external DNS](https://docs.netlify.com/manage/domains/configure-domains/configure-external-dns/).
 4. In Squarespace, replace only conflicting website records with those assigned values. Keep mail and verification records. Check both HTTPS addresses and form delivery after propagation. [Squarespace website DNS](https://support.squarespace.com/hc/en-us/articles/31119879125645-DNS-records-for-web-hosting).

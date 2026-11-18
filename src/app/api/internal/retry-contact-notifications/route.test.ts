@@ -27,6 +27,15 @@ describe("notification retry authorization", () => {
     expect(await response.json()).toEqual({ attempted: 2, sent: 2, pending: 0, manualReview: 0 });
     expect(response.headers.get("cache-control")).toBe("no-store");
   });
+  it("limits an authenticated scheduled request to two deliveries", async () => {
+    const response = await GET(new Request("http://localhost/api/internal/retry-contact-notifications?limit=2", { headers: { authorization: `Bearer ${secret}` } }));
+    expect(response.status).toBe(200);
+    expect(processNotifications).toHaveBeenCalledWith(undefined, 2);
+  });
+  it.each(["", "?limit=1000", "?limit=-1"])("keeps other authenticated batches bounded to four (%s)", async (query) => {
+    expect((await GET(new Request(`http://localhost/api/internal/retry-contact-notifications${query}`, { headers: { authorization: `Bearer ${secret}` } }))).status).toBe(200);
+    expect(processNotifications).toHaveBeenCalledWith(undefined, 4);
+  });
   it("returns a generic retry failure without leaking provider details", async () => {
     processNotifications.mockRejectedValue(new Error("customer content"));
     const response = await GET(request(`Bearer ${secret}`));

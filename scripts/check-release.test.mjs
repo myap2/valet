@@ -25,6 +25,14 @@ describe("release readiness", () => {
   it("accepts complete configuration without an optional public content backend", () => {
     expect(evaluateReleaseReadiness(getPreviewReleaseConfig(configured()))).toEqual({ ready: true, findings: [] });
   });
+  it("accepts explicitly configured Netlify hosting without Vercel", () => {
+    const env = { ...configured(), VERCEL: "", HOSTING_PROVIDER: "netlify" };
+    expect(evaluateReleaseReadiness(getPreviewReleaseConfig(env))).toEqual({ ready: true, findings: [] });
+    expect(() => assertLaunchBuildReadiness(env)).not.toThrow();
+  });
+  it("rejects an unknown host even with otherwise complete configuration", () => {
+    expect(evaluateReleaseReadiness(getPreviewReleaseConfig({ ...configured(), VERCEL: "", HOSTING_PROVIDER: "unknown" })).ready).toBe(false);
+  });
   it.each(["http://redrockvalet.com", "https://localhost", "https://127.0.0.1", "https://example.com", "https://valet.example", "https://10.0.0.1", "https://user:pass@redrockvalet.com", "https://redrockvalet.com/contact"])("rejects unsafe or placeholder launch URL %s", (url) => {
     expect(evaluateReleaseReadiness(getPreviewReleaseConfig({ ...configured(), NEXT_PUBLIC_SITE_URL: url })).ready).toBe(false);
   });

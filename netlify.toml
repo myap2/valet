@@ -1,0 +1,13 @@
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+[functions]
+  directory = "netlify/functions"
+
+# Netlify automatically installs its Next.js adapter.
+# Set HOSTING_PROVIDER=netlify and private settings in the dashboard, for both
+# builds and functions. netlify.toml environment values are build-time only.

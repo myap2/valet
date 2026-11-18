@@ -10,7 +10,7 @@ import { POST } from "./route";
 function request(body: unknown = { name: "Jane Doe" }, headers: Record<string, string> = {}) {
   return new NextRequest("http://localhost/api/contact-submissions", { method: "POST", headers: { "Content-Type": "application/json", "x-vercel-forwarded-for": "203.0.113.10", ...headers }, body: JSON.stringify(body) });
 }
-beforeEach(() => { vi.stubEnv("VERCEL", "1"); submitContact.mockResolvedValue({ ok: true, referenceCode: "VC-20261015-XYZ12345", submissionId: "ae267c82-6822-4650-bc51-359ebef49cc2" }); });
+beforeEach(() => { vi.stubEnv("VERCEL", "1"); vi.stubEnv("HOSTING_PROVIDER", ""); submitContact.mockResolvedValue({ ok: true, referenceCode: "VC-20261015-XYZ12345", submissionId: "ae267c82-6822-4650-bc51-359ebef49cc2" }); });
 afterEach(() => { vi.unstubAllEnvs(); vi.resetAllMocks(); });
 
 describe("POST /api/contact-submissions", () => {
@@ -57,6 +57,27 @@ describe("POST /api/contact-submissions", () => {
   it("does not trust forwarded headers on an unconfigured hosting platform", async () => {
     vi.stubEnv("VERCEL", "");
     expect((await POST(request())).status).toBe(503);
+    expect(submitContact).not.toHaveBeenCalled();
+  });
+
+  it.each(["203.0.113.25", "2001:db8::25"])("accepts Netlify's trusted client address (%s)", async (ip) => {
+    vi.stubEnv("VERCEL", "");
+    vi.stubEnv("HOSTING_PROVIDER", "netlify");
+    const response = await POST(request(undefined, { "x-nf-client-connection-ip": ip, "x-forwarded-for": "192.0.2.99" }));
+    expect(response.status).toBe(200);
+    expect(submitContact).toHaveBeenCalledWith({ name: "Jane Doe" }, { clientIp: ip });
+  });
+
+  it.each(["", "spoofed", "203.0.113.1, 203.0.113.2"])("rejects invalid Netlify addresses without falling back to forwarded headers (%s)", async (ip) => {
+    vi.stubEnv("HOSTING_PROVIDER", "netlify");
+    const response = await POST(request(undefined, { "x-nf-client-connection-ip": ip, "x-forwarded-for": "192.0.2.99" }));
+    expect(response.status).toBe(503);
+    expect(submitContact).not.toHaveBeenCalled();
+  });
+
+  it("ignores Netlify headers on an unconfigured host", async () => {
+    vi.stubEnv("VERCEL", "");
+    expect((await POST(request(undefined, { "x-nf-client-connection-ip": "203.0.113.25" }))).status).toBe(503);
     expect(submitContact).not.toHaveBeenCalled();
   });
 

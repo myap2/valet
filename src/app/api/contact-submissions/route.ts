@@ -20,9 +20,12 @@ export async function POST(request: NextRequest) {
     if (!request.headers.get("content-type")?.toLowerCase().startsWith("application/json")) {
       return NextResponse.json({ status: "validation_error", message: "Use a JSON submission." }, { status: 415 });
     }
-    // Vercel overwrites this header at its edge. Arbitrary forwarded headers on
-    // another host are not trustworthy; add a verified adapter before moving hosts.
-    const clientIp = process.env.VERCEL === "1" ? request.headers.get("x-vercel-forwarded-for")?.trim() : undefined;
+    // Select only the configured host's edge-supplied header. Never fall back to
+    // client-controlled x-forwarded-for, x-real-ip, or a different host's header.
+    const ipHeader = process.env.HOSTING_PROVIDER === "netlify"
+      ? "x-nf-client-connection-ip"
+      : process.env.VERCEL === "1" ? "x-vercel-forwarded-for" : undefined;
+    const clientIp = ipHeader ? request.headers.get(ipHeader)?.trim() : undefined;
     if (!clientIp || !isIP(clientIp)) return unavailable();
 
     const reader = request.body?.getReader();
