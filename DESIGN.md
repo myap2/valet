@@ -118,3 +118,7 @@ Voice is welcoming, direct, and specific: describe attendants parking and return
 - **Do:** Keep every shared control tied to the runtime token adapter rather than adding screen-local colors.
 - **Don't:** Turn every surface into a card or use gold, black, and luxury-concierge styling.
 - **Don't:** Let a visual busy state change an action's size, semantics, focus visibility, or keyboard behavior.
+
+## GitHub Pages contact mode
+
+The static Pages build uses an email composer with the same shared fields and visual tokens. “Prepare email” validates details; “Open email app” opens a draft for the visitor to send. Copy draft, manual email, phone, and edit remain available. Never display a server receipt or imply that preparing or opening a draft sends it. The original server submission flow remains only in non-Pages builds.

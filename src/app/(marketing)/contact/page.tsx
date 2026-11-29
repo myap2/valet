@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { EmailContactForm } from "../../../features/contact/EmailContactForm";
 import { ContactForm } from "../../../features/contact/ContactForm";
 import { getPublishedContact } from "../../../components/site/contact";
 import { loadSiteContent } from "../../../content/load.server";
@@ -26,7 +27,7 @@ export default async function ContactPage() {
           <p className="contact-page__setup" role="status">Contact setup is needed before phone and email options can be published.</p>
         )}
       </header>
-      <ContactForm />
+      {process.env.NEXT_PUBLIC_CONTACT_MODE === "email" && contact ? <EmailContactForm email={contact.email} phone={contact.phone} /> : <ContactForm />}
     </section>
   );
 }

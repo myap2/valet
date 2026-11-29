@@ -8,6 +8,7 @@ export const metadata: Metadata = marketingMetadata("/privacy", "Privacy Policy"
 
 export default async function PrivacyPage() {
   const { settings } = await loadSiteContent();
+  const emailMode = process.env.NEXT_PUBLIC_CONTACT_MODE === "email";
 
   return (
     <article className="privacy-page site-shell reading-shell">
@@ -22,7 +23,7 @@ export default async function PrivacyPage() {
       <section>
         <h2>Information We Collect</h2>
         <p>
-          When you contact {settings.companyName}, we collect the name, email address, phone number, and message you provide. The website processes your IP address to limit repeated submissions and stores a hashed value for that purpose. Hosting providers may also retain access logs.
+          When you contact {settings.companyName}, we collect the name, email address, phone number, and message you provide. {emailMode ? "The inquiry composer keeps your details in this browser. Opening an email draft hands those details to your chosen email application; you must send it yourself. GitHub Pages may retain website access logs." : "The website processes your IP address to limit repeated submissions and stores a hashed value for that purpose. Hosting providers may also retain access logs."}
         </p>
       </section>
 
@@ -41,14 +42,14 @@ export default async function PrivacyPage() {
       <section>
         <h2>Information Sharing & Retention</h2>
         <p>
-          Requests are stored in our private database through Supabase. Resend processes request notifications and confirmation emails, and our team receives notifications in Gmail. Our website host also processes information needed to serve the site. We use these providers to respond to requests and operate the service. Inquiries and related emails are retained for follow-up and service administration; contact us to ask about or request deletion of your information.
+          {emailMode ? "Email inquiries are handled by your email provider and our Gmail inbox. The website does not store inquiries in a database or send automatic confirmation emails. GitHub Pages hosts the website." : "Requests are stored in our private database through Supabase. Resend processes request notifications and confirmation emails, and our team receives notifications in Gmail. Our website host also processes information needed to serve the site."} We use these providers to respond to requests and operate the service. Inquiries and related emails are retained for follow-up and service administration; contact us to ask about or request deletion of your information.
         </p>
       </section>
 
       <section>
         <h2>Data Security</h2>
         <p>
-          The website uses HTTPS for information sent through the form, and request records are restricted to server-side access. The confirmation page uses a reference stored in your browser session; it does not display the message you submitted.
+          {emailMode ? "The website uses HTTPS. Email delivery and security depend on the email services used. Please do not include payment details or other sensitive information in your inquiry. Details entered into the composer are not saved when you close or reload the page." : "The website uses HTTPS for information sent through the form, and request records are restricted to server-side access. The confirmation page uses a reference stored in your browser session; it does not display the message you submitted."}
         </p>
       </section>
 

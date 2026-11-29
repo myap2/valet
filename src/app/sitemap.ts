@@ -1,3 +1,4 @@
+export const dynamic = "force-static";
 import type { MetadataRoute } from "next";
 
 import { getSafeSiteUrl } from "./site-url";
@@ -5,7 +6,7 @@ import { PUBLIC_ROUTES } from "./route-metadata";
 import { loadSiteContent } from "../content/load.server";
 import { servicePath } from "../lib/seo/service-path";
 
-export const revalidate = 300;
+
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = getSafeSiteUrl();

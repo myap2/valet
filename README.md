@@ -1,5 +1,13 @@
 # Red Rock Valet
 
+## GitHub Pages hosting
+
+`npm run build:pages` builds the complete static site into `out/`. It stages an isolated copy, excludes server API routes, disables server image optimization, and exports directory-style URLs. The original source is not moved or deleted. The Pages workflow deploys verified changes on `main`. Set the repository Pages source to **GitHub Actions** and the custom domain to `redrockvalet.com`.
+
+The Pages contact form prepares an email draft addressed to `redrockvalet.requests@gmail.com`; visitors send it from their own email application. Copy-draft and phone alternatives remain available. This mode does not store inquiries, issue reference numbers, or send automated email. No backend keys or paid hosting are required.
+
+The sections below describe the retained server-backed implementation, which is not deployed to GitHub Pages.
+
 Public website for valet service inquiries in Saint George, Utah. The contact form saves requests privately and queues an owner notification plus a customer confirmation. There is no online booking or payment flow.
 
 **To launch:** follow the [owner launch checklist](docs/launch-checklist.md). Provider accounts, domain verification, production settings, and actual inbox tests are still required.
