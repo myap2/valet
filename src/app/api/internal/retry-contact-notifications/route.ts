@@ -17,7 +17,10 @@ export async function GET(request: Request) {
     return Response.json({ status: "unauthorized" }, { status: 401, headers: { "Cache-Control": "no-store" } });
   }
   try {
-    const result = await processContactNotifications();
+    // Netlify's scheduler has a 30-second limit. Two deliveries leave room for
+    // database calls around the existing per-email eight-second send deadline.
+    const limit = new URL(request.url).searchParams.get("limit") === "2" ? 2 : 4;
+    const result = await processContactNotifications(undefined, limit);
     return Response.json(result, { headers: { "Cache-Control": "no-store" } });
   } catch {
     return Response.json({ status: "unavailable" }, { status: 503, headers: { "Cache-Control": "no-store" } });

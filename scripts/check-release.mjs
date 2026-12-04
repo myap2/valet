@@ -48,7 +48,7 @@ export function getPreviewReleaseConfig(env = process.env) {
     siteUrl: env.NEXT_PUBLIC_SITE_URL,
     contentApproved: env.SITE_CONTENT_APPROVED === "true" && env.PLACEHOLDER_BRANDING !== "true",
     contactGatewayVerified: env.CONTACT_GATEWAY_VERIFIED === "true",
-    trustedHosting: env.VERCEL === "1",
+    trustedHosting: env.HOSTING_PROVIDER === "netlify" || env.VERCEL === "1",
     databaseUrlValid: isPublicHttpsUrl(env.SUPABASE_URL || env.NEXT_PUBLIC_SUPABASE_URL, true),
     databaseKeyValid: isPrivateDatabaseKey(env.SUPABASE_SERVICE_ROLE_KEY),
     emailKeyValid: isConfiguredSecret(env.RESEND_API_KEY, 20) && /^re_/.test(env.RESEND_API_KEY ?? ""),
@@ -65,7 +65,7 @@ export function evaluateReleaseReadiness(config) {
   if (!isPublicHttpsUrl(config.siteUrl, true)) findings.push("Set NEXT_PUBLIC_SITE_URL to the final public HTTPS site URL (origin only).");
   if (!config.contentApproved) findings.push("Review business details and privacy copy, then set SITE_CONTENT_APPROVED=true.");
   if (!config.contactGatewayVerified) findings.push("Verify live storage, both emails, and scheduled retries, then set CONTACT_GATEWAY_VERIFIED=true.");
-  if (!config.trustedHosting) findings.push("Deploy on Vercel (VERCEL=1 automatically); another host requires a trusted client-IP adapter.");
+  if (!config.trustedHosting) findings.push("Set HOSTING_PROVIDER=netlify on Netlify, or deploy on Vercel (VERCEL=1 automatically); other hosts require a trusted client-IP adapter.");
   if (!config.databaseUrlValid) findings.push("Set SUPABASE_URL to your HTTPS project URL.");
   if (!config.databaseKeyValid) findings.push("Set SUPABASE_SERVICE_ROLE_KEY to a Supabase secret or legacy service-role key.");
   if (!config.emailKeyValid) findings.push("Set RESEND_API_KEY to a real Resend sending API key.");

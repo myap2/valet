@@ -10,7 +10,7 @@ The sections below describe the retained server-backed implementation, which is 
 
 Public website for valet service inquiries in Saint George, Utah. The contact form saves requests privately and queues an owner notification plus a customer confirmation. There is no online booking or payment flow.
 
-**To launch:** follow the [owner launch checklist](docs/launch-checklist.md). Provider accounts, domain verification, production settings, and actual inbox tests are still required.
+**Free hosting:** deploy to Netlify Free using the [owner launch checklist](docs/launch-checklist.md). It supports commercial sites and this app's request API and scheduled email retries. Provider accounts, production settings, domain verification, and actual inbox tests are still required. The free plan has a shared monthly credit limit; it can pause the site if exhausted.
 
 ## Development
 
@@ -28,14 +28,14 @@ npm run release:check
 
 `release:check` loads production `.env*` files like Next.js and fails until launch configuration is complete. Launch-enabled builds use the same guard. Content approval and live delivery verification are explicit owner acknowledgments; the script does not contact providers or prove receipt.
 
-Keep secrets in ignored `.env.local` and the hosting dashboard. `.env.example` lists settings and contains no keys. Never use a `NEXT_PUBLIC_` prefix for secrets. Ordinary local development cannot submit live requests because the API requires Vercel's trusted client-IP header; use the deployed test procedure in the checklist for provider integration.
+Keep secrets in ignored `.env.local` and the hosting dashboard. `.env.example` lists settings and contains no keys. Never use a `NEXT_PUBLIC_` prefix for secrets. Ordinary local development cannot submit live requests because the API requires the configured host's trusted client-IP header; use the deployed test procedure in the checklist for provider integration.
 
 ## Request flow
 
 1. The API validates input and checks an atomic database rate limit using a hashed client IP.
 2. A single database transaction creates the request and two immutable email payloads. Concurrent retries of the same token return the saved reference; different data with that token is rejected.
 3. The receipt returns after storage commits; email processing starts after the response. Each email has its own delivery state, lease, and Resend API idempotency key. Success requires a saved request; an email delay does not discard it.
-4. The protected notification worker runs every ten minutes on Vercel production. Interrupted work is retried. Ambiguous deliveries older than 23 hours require review before any further send.
+4. The protected notification worker runs every ten minutes on the published Netlify production deployment. The scheduler calls that deployment directly with authentication and batches of two; previews do not run it. Interrupted work is retried. Ambiguous deliveries older than 23 hours require review before any further send.
 
 Apply the [contact migration](supabase/migrations/202609120001_contact_request_delivery.sql) once to a fresh Supabase project. Request tables and RPCs are restricted to server access. Public content remains in [defaults](src/content/defaults.ts); the optional legacy public content backend is not needed for this launch.
 
